@@ -15,10 +15,53 @@
 	var busy = null;
 
 	/* The toolbar's height, so a verse scrolled to is not hidden under it. */
-	function barHeight() { root.style.setProperty( '--prb-bar-h', bar.offsetHeight + 'px' ); }
+	function barHeight() {
+		root.style.setProperty( '--prb-bar-h', bar.offsetHeight + 'px' );
+		var go = bar.querySelector( '[name="go"]' );                // a narrow box gets the short hint
+		if ( go ) {
+			go.dataset.long = go.dataset.long || go.placeholder;
+			go.placeholder = go.offsetWidth && go.offsetWidth < 200 ? go.dataset.long.replace( /\s*e\.g\..*$/, '' ) : go.dataset.long;
+		}
+	}
 	barHeight();
 	if ( window.ResizeObserver ) new ResizeObserver( barHeight ).observe( bar );
 	else window.addEventListener( 'resize', barHeight );
+
+	/* On small screens (phones either way up, tablets up to 900 px) the toolbar slides away while reading on, and comes
+	   back on scrolling up, at the top of the reader, or while one of its menus or Go to is in
+	   use. On larger screens it always stays. */
+	var small = window.matchMedia( '(max-width: 900px), (max-height: 600px)' );   // phones either way up, tablets
+	var lastY = window.pageYOffset;
+	var still = 0;                                         // scrolling done by the reader itself, until this time
+	var ticking = false;
+
+	function setBar( hidden ) {
+		if ( hidden === root.classList.contains( 'is-bar-hidden' ) ) return;
+		root.classList.toggle( 'is-bar-hidden', hidden );
+		bar.toggleAttribute( 'inert', hidden );
+	}
+	function inUse() {
+		return !! root.querySelector( 'details.prb-menu[open]' ) || bar.contains( document.activeElement ) && document.activeElement.tagName === 'INPUT';
+	}
+	function onScroll() {
+		ticking = false;
+		var y = window.pageYOffset;
+		var dy = y - lastY;
+		if ( ! small.matches || inUse() ) { setBar( false ); lastY = y; return; }
+		var readerTop = root.getBoundingClientRect().top + y;
+		if ( y <= readerTop + 4 ) setBar( false );            // at the top of the reader
+		else if ( Date.now() < still ) setBar( false );        // the reader scrolled to a verse
+		else if ( dy > 6 ) setBar( true );                     // reading on
+		else if ( dy < -6 ) setBar( false );                   // scrolling back up
+		else return;                                           // small jiggles: keep lastY for the next
+		lastY = y;
+	}
+	window.addEventListener( 'scroll', function () {
+		if ( ! ticking ) { ticking = true; window.requestAnimationFrame( onScroll ); }
+	}, { passive: true } );
+	if ( small.addEventListener ) small.addEventListener( 'change', function () { setBar( false ); } );
+	/** The reader is about to scroll itself (to a verse or the top): keep the toolbar shown. */
+	function holdBar() { still = Date.now() + 600; setBar( false ); }
 
 	function store( key, val ) { try { if ( val === null ) localStorage.removeItem( key ); else localStorage.setItem( key, val ); } catch ( e ) {} }
 	function stored( key ) { try { return localStorage.getItem( key ); } catch ( e ) { return null; } }
@@ -56,7 +99,9 @@
 	}
 
 	function toTop() {
-		var top = root.getBoundingClientRect().top + window.pageYOffset - ( parseInt( getComputedStyle( document.documentElement ).getPropertyValue( '--wp-admin--admin-bar--height' ), 10 ) || 0 ) - 8;
+		holdBar();
+		var adminBar = window.innerWidth > 600 ? ( parseInt( getComputedStyle( document.documentElement ).getPropertyValue( '--wp-admin--admin-bar--height' ), 10 ) || 0 ) : 0;   // it scrolls away below 600 px
+		var top = root.getBoundingClientRect().top + window.pageYOffset - adminBar - 8;
 		if ( window.pageYOffset > top ) window.scrollTo( { top: top } );
 	}
 
@@ -74,6 +119,7 @@
 			if ( mine !== busy ) return;                                  // a later click won
 			if ( d.locked ) { location.href = u.href; return; }
 			bar.innerHTML = d.toolbar;
+			barHeight();
 			content.innerHTML = d.content;
 			root.classList.toggle( 'is-two', !! d.two );
 			if ( d.landing ) root.setAttribute( 'data-prb-landing', '' ); else root.removeAttribute( 'data-prb-landing' );
@@ -84,7 +130,7 @@
 			else if ( opts.push !== false ) history.pushState( { prb: 1 }, '', shown );
 			if ( d.type === 'chapter' && ! d.landing ) store( LAST, addr );
 			var el = verse && highlight( verse[ 0 ], verse[ 1 ] );
-			if ( el ) el.scrollIntoView( { block: 'start' } );
+			if ( el ) { holdBar(); el.scrollIntoView( { block: 'start' } ); }
 			else if ( opts.scroll !== false ) toTop();
 			if ( opts.focus ) {
 				var h = content.querySelector( '.prb-heading' );
@@ -113,6 +159,14 @@
 			var panel = d.querySelector( '.prb-panel' );
 			if ( cur && panel ) panel.scrollTop = Math.max( 0, cur.offsetTop - panel.clientHeight / 2 );   // the panel only, not the page
 		}
+		if ( d.classList.contains( 'prb-chapter' ) ) {
+			typed = '';
+			var here = d.querySelector( '.prb-chap-nums a.is-current' );
+			var box = d.querySelector( '.prb-panel' );
+			if ( here && box ) box.scrollTop = Math.max( 0, here.offsetTop - box.clientHeight / 2 );
+			if ( here && e.target.querySelector( 'summary' ) === document.activeElement && ! d.dataset.byPointer ) here.focus( { preventScroll: true } );
+			delete d.dataset.byPointer;
+		}
 	}, true );
 
 	document.addEventListener( 'click', function ( e ) {
@@ -123,6 +177,49 @@
 			var open = root.querySelector( 'details.prb-menu[open]' );
 			if ( open ) { open.open = false; open.querySelector( 'summary' ).focus(); }
 		}
+	} );
+
+	/* The chapter menu: typing a number jumps to it (1, 1-1, 1-1-8 for Psalm 118); arrows move round the grid. */
+	var typed = '', typedAt = 0;
+	root.addEventListener( 'pointerdown', function ( e ) {
+		var s = e.target.closest( '.prb-chapter > summary' );
+		if ( s ) s.parentNode.dataset.byPointer = '1';
+	} );
+	root.addEventListener( 'keydown', function ( e ) {
+		var d = e.target.closest && e.target.closest( 'details.prb-chapter[open]' );
+		if ( ! d || e.altKey || e.ctrlKey || e.metaKey ) return;
+		var links = Array.prototype.slice.call( d.querySelectorAll( '.prb-chap-nums a' ) );
+		var at = links.indexOf( document.activeElement );
+		if ( /^[0-9]$/.test( e.key ) ) {
+			e.preventDefault();
+			typed = ( Date.now() - typedAt < 900 ? typed : '' ) + e.key;
+			typedAt = Date.now();
+			var hit = links.filter( function ( a ) { return a.textContent === typed; } )[ 0 ]
+				|| links.filter( function ( a ) { return a.textContent.indexOf( typed ) === 0; } )[ 0 ];
+			if ( hit ) { hit.focus( { preventScroll: true } ); hit.scrollIntoView( { block: 'nearest' } ); }
+			return;
+		}
+		if ( at < 0 || [ 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End' ].indexOf( e.key ) < 0 ) return;
+		e.preventDefault();
+		var to = at;
+		if ( e.key === 'ArrowLeft' ) to = at - 1;
+		else if ( e.key === 'ArrowRight' ) to = at + 1;
+		else if ( e.key === 'Home' ) to = 0;
+		else if ( e.key === 'End' ) to = links.length - 1;
+		else {                                                  // the nearest number in the row above or below
+			var r = links[ at ].getBoundingClientRect(), best = null, bestD = Infinity;
+			links.forEach( function ( a, i ) {
+				var q = a.getBoundingClientRect();
+				if ( e.key === 'ArrowDown' ? q.top <= r.top + 2 : q.top >= r.top - 2 ) return;
+				var dist = Math.abs( q.top - r.top ) * 1000 + Math.abs( q.left - r.left );
+				if ( dist < bestD ) { bestD = dist; best = i; }
+			} );
+			if ( best === null ) return;
+			to = best;
+		}
+		to = Math.max( 0, Math.min( links.length - 1, to ) );
+		links[ to ].focus( { preventScroll: true } );
+		links[ to ].scrollIntoView( { block: 'nearest' } );
 	} );
 
 	function showBooks( picker ) {
@@ -140,7 +237,7 @@
 		var url = function ( n ) { return a.dataset.pattern.replace( '99999', n ); };
 		if ( list.length === 1 ) { load( url( list[ 0 ] ), { focus: true } ); return; }
 		var box = picker.querySelector( '.prb-pick-chapters' );
-		var cur = ( root.querySelector( '.prb-here' ) || {} ).textContent || '';
+		var cur = ( root.querySelector( '.prb-here' ) || { dataset: {} } ).dataset.label || '';
 		box.innerHTML = '';
 		var head = document.createElement( 'div' );
 		head.className = 'prb-pick-chead';
@@ -275,7 +372,7 @@
 	var v = verseFromHash( location.hash );
 	if ( v ) {
 		var el = highlight( v[ 0 ], v[ 1 ] );
-		if ( el ) setTimeout( function () { el.scrollIntoView( { block: 'start' } ); }, 0 );
+		if ( el ) setTimeout( function () { holdBar(); el.scrollIntoView( { block: 'start' } ); }, 0 );
 	}
 	var last = stored( LAST );
 	if ( root.hasAttribute( 'data-prb-landing' ) && ! location.search && ! location.hash && last && last.indexOf( cfg.home ) === 0 ) {

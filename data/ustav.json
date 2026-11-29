@@ -39,8 +39,9 @@
   {
    "slug": "trisagion-our-father",
    "title": "Trisagion through the Our Father",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Holy God, Holy Mighty, Holy Immortal, have mercy on us. [bow thrice]</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O most holy Trinity, have mercy on us. O Lord, cleanse our sins. O Master, pardon our iniquities. O Holy One, visit and heal our infirmities, for thy name's sake.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Lord, have mercy. <span class=\"pr-red\">(thrice)</span></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Our Father, who art in heaven, hallowed be thy name. Thy kingdom come. Thy will be done, as in heaven, so on earth. Give us this day our needful bread. And forgive us our debts, even as we forgive our debtors. And lead us not into temptation, but deliver us from the evil one.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, have mercy on us. Amen.</p>\n<!-- /wp:paragraph -->",
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Holy God, Holy Mighty, Holy Immortal, have mercy on us. [bow thrice]</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O most holy Trinity, have mercy on us. O Lord, cleanse our sins. O Master, pardon our iniquities. O Holy One, visit and heal our infirmities, for thy name's sake.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Lord, have mercy. <span class=\"pr-red\">(thrice)</span></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">Our Father, who art in heaven, hallowed be thy name. Thy kingdom come. Thy will be done, as in heaven, so on earth. Give us this day our needful bread. And forgive us our debts, even as we forgive our debtors. And lead us not into temptation, but deliver us from the evil one.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]</p>\n<!-- /wp:paragraph -->",
    "previous": [
+    "0f63134bdb3513f0eaa74095c76f3780",
     "5db5e1df8273de6e499741d9841711e9",
     "dcc80e9f755930b3312e4919a82cecb3"
    ]
@@ -229,80 +230,123 @@
   {
    "slug": "dismissal-fathers",
    "title": "Dismissal: venerable fathers",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "17e3fd43df87c83f2312c35bbcf80ee2"
+   ]
   },
   {
    "slug": "dismissal-fathers-sunday",
    "title": "Dismissal: venerable fathers (Sunday)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "d37ce889d8345288618195e2385019b0"
+   ]
   },
   {
    "slug": "dismissal-sunday",
    "title": "Dismissal: Sunday at Matins and the Hours",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "fdc23de52fcf3f6c1d084abcb1a158db"
+   ]
   },
   {
    "slug": "dismissal-bodiless-powers",
    "title": "Dismissal: bodiless powers (Monday)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and through the intercession of the honorable heavenly bodiless powers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and through the intercession of the honorable heavenly bodiless powers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "bb3778843291d74339699a9b5c4ea433"
+   ]
   },
   {
    "slug": "dismissal-forerunner",
    "title": "Dismissal: the Forerunner (Tuesday)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "68086466cf90b7f05d7a7ce6d71a2fe4"
+   ]
   },
   {
    "slug": "dismissal-cross",
    "title": "Dismissal: the Cross (Wednesday and Friday)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7597578256db9651d9143efe2962ecd7"
+   ]
   },
   {
    "slug": "dismissal-apostles",
    "title": "Dismissal: the apostles (Thursday; Sunday Vespers)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "02f871cbc85a6adc96f2f8421e78dde7"
+   ]
   },
   {
    "slug": "dismissal-saturday",
    "title": "Dismissal: all the saints (Saturday)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, through the intercession of the honorable heavenly bodiless powers, and of the honorable and glorious prophet, forerunner and baptist John, and of the holy, glorious and all-praised apostles, and of the holy and right-victorious martyrs, and of our venerable and God-bearing fathers, and of the holy and righteous ancestors of God, Joachim and Anna, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, through the intercession of the honorable heavenly bodiless powers, and of the honorable and glorious prophet, forerunner and baptist John, and of the holy, glorious and all-praised apostles, and of the holy and right-victorious martyrs, and of our venerable and God-bearing fathers, and of the holy and righteous ancestors of God, Joachim and Anna, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
    "previous": [
-    "1c1d3897289f8c8734409f8693a27e22"
+    "1c1d3897289f8c8734409f8693a27e22",
+    "3ce0b7e8cce2792310617cb73396ac51"
    ]
   },
   {
    "slug": "dismissal-great-saint",
    "title": "Dismissal: a great saint or the church's saint",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-rubric\"} -->\n<p class=\"is-style-rubric\">When the feast of the church's saint, or the memory of a great saint, takes the place of the weekday dismissal:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of [saint], whose memory we keep, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-rubric\"} -->\n<p class=\"is-style-rubric\">When the feast of the church's saint, or the memory of a great saint, takes the place of the weekday dismissal:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of [saint], whose memory we keep, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "91708f3de89432b6f90ead31ab68c02d"
+   ]
   },
   {
    "slug": "dismissal-departed-one",
    "title": "Dismissal for one who has died",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, give rest to the soul of thy departed servant <em>N.</em> <span class=\"pr-red\">(or: of thy departed handmaid N.)</span> in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, give rest to the soul of thy departed servant <em>N.</em> <span class=\"pr-red\">(or: of thy departed handmaid N.)</span> in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "0f5c307dd52a499544fca1d95df05d0e"
+   ]
   },
   {
    "slug": "dismissal-departed-many",
    "title": "Dismissal for those who have died",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, give rest to the souls of thy departed servants, our fathers and brethren <em>N.</em>, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, give rest to the souls of thy departed servants, our fathers and brethren <em>N.</em>, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "083b58e32ae6afafac64c312063b93de"
+   ]
   },
   {
    "slug": "dismissal-universal-saturday",
    "title": "Dismissal for the Universal Saturday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "55736f458ff28ce15e21c22a8840eea9"
+   ]
   },
   {
    "slug": "dismissal-canon-departed-one",
    "title": "Saturday after the canon: for one who has died",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the soul of thy servant <em>N.</em> <span class=\"pr-red\">(or: of thy departed handmaid N.)</span> unto the endless ages, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the soul of thy servant <em>N.</em> <span class=\"pr-red\">(or: of thy departed handmaid N.)</span> unto the endless ages, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "151d0f9c75fcc17b66f85530b140fde4"
+   ]
   },
   {
    "slug": "dismissal-canon-departed-many",
    "title": "Saturday after the canon: for those who have died",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of thy servants, our fathers and brethren, unto the endless ages, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of thy servants, our fathers and brethren, unto the endless ages, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "0d5c3aec3a2c7756aac8eb53ef3d6d92"
+   ]
   },
   {
    "slug": "dismissal-canon-universal",
    "title": "Saturday after the canon: the general universal dismissal",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, unto the endless ages, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, unto the endless ages, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "1dbe342df7169eac6ef4acf2bc847498"
+   ]
   },
   {
    "slug": "additions-vespers",
@@ -711,7 +755,10 @@
   {
    "slug": "dismissal-pascha-short",
    "title": "Dismissal: Pascha, the short form",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "12908ed70f54644a448ed66c3a7e6b1a"
+   ]
   },
   {
    "slug": "bright-god-bearer-twelve",
@@ -822,282 +869,450 @@
   {
    "slug": "dismissal-sep-01",
    "title": "Dismissal: Sep 1, the Indiction",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who by thine almighty and ineffable wisdom didst establish the beginning of the indiction, that is, of the new year: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious synaxis in Miasena; and of our venerable father Symeon the Stylite and archimandrite, and of his mother Martha; and of the holy martyr Aithalas; and of the holy forty women, and of holy Ammon the deacon, their teacher; and of the holy martyrs Callistus, Evodus and Hermogenes, brothers according to the flesh; and of Joshua the son of Nun, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who by thine almighty and ineffable wisdom didst establish the beginning of the indiction, that is, of the new year: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious synaxis in Miasena; and of our venerable father Symeon the Stylite and archimandrite, and of his mother Martha; and of the holy martyr Aithalas; and of the holy forty women, and of holy Ammon the deacon, their teacher; and of the holy martyrs Callistus, Evodus and Hermogenes, brothers according to the flesh; and of Joshua the son of Nun, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "66233cf8f73882815055754a77bdedfe"
+   ]
   },
   {
    "slug": "dismissal-sep-06",
    "title": "Dismissal: Sep 6, the Archangel Michael",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and through the intercession of the holy and great captain of the hosts, the Archistrategos Michael, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and through the intercession of the holy and great captain of the hosts, the Archistrategos Michael, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "8e3e61c1accb2a52929bdc1ee7b840a9"
+   ]
   },
   {
    "slug": "dismissal-sep-08",
    "title": "Dismissal: Sep 8, the Nativity of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious Nativity, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious Nativity, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "05493fb22334ef60fdbb966da29d768b"
+   ]
   },
   {
    "slug": "dismissal-sep-13",
    "title": "Dismissal: Sep 13, the Renewal of the Temple",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst fulfill all thy dispensation for our sake, and wast well pleased that the holy church be built and renewed by consecration in the name of thy holy Resurrection: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst fulfill all thy dispensation for our sake, and wast well pleased that the holy church be built and renewed by consecration in the name of thy holy Resurrection: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "e8b2f9f76a2e460ca7273d60a77c6835"
+   ]
   },
   {
    "slug": "dismissal-sep-14",
    "title": "Dismissal: Sep 14, the Exaltation of the Cross of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "372637434cb54c538471a2d19715acc8"
+   ]
   },
   {
    "slug": "dismissal-sep-23",
    "title": "Dismissal: Sep 23, the Conception of John the Baptist",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-rubric\"} -->\n<p class=\"is-style-rubric\">Said on all the feasts of John the Baptist.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-rubric\"} -->\n<p class=\"is-style-rubric\">Said on all the feasts of John the Baptist.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7632524ef8e57ececfea67e87a5188ff"
+   ]
   },
   {
    "slug": "dismissal-sep-25",
    "title": "Dismissal: Sep 25, the Sign from the Icon of the God-bearer in the City of Pskov",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious sign that came to pass from her icon in the city of Pskov, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious sign that came to pass from her icon in the city of Pskov, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "fad12caea2cf41cabe8cf2735625da81"
+   ]
   },
   {
    "slug": "dismissal-oct-01",
    "title": "Dismissal: Oct 1, the Protection of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious Protection, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious Protection, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "b4f9068a7fc5ea3e55f31c7816f1ce60"
+   ]
   },
   {
    "slug": "dismissal-oct-11",
    "title": "Dismissal: Oct 11, the Synaxis of the Holy Fathers",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of our fathers among the saints, the ecumenical teachers, who assembled in Nicaea the second time for the destruction of the iconoclasts, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of our fathers among the saints, the ecumenical teachers, who assembled in Nicaea the second time for the destruction of the iconoclasts, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "ca91b654d621a70102ea16d4076d32a5"
+   ]
   },
   {
    "slug": "dismissal-oct-22",
    "title": "Dismissal: Oct 22, the Kazan Icon of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious feast of her wonderworking Kazan icon, for the deliverance of the reigning city of Moscow from Lithuania, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious feast of her wonderworking Kazan icon, for the deliverance of the reigning city of Moscow from Lithuania, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7b3382681a570f6f66537d3b648584ad"
+   ]
   },
   {
    "slug": "dismissal-oct-26",
    "title": "Dismissal: Oct 26, the Commemoration of the Earthquake",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who by thine ineffable power didst shake the earth with a fearful earthquake: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy great-martyr Demetrius, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who by thine ineffable power didst shake the earth with a fearful earthquake: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy great-martyr Demetrius, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "a10c3d0fc6750962df0d53fd1be00c57"
+   ]
   },
   {
    "slug": "dismissal-nov-08",
    "title": "Dismissal: Nov 8, the Synaxis of the Archangel Michael",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and through the intercession of the holy and great captain of the hosts, the Archistrategos Michael, and of the other holy heavenly bodiless powers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and through the intercession of the holy and great captain of the hosts, the Archistrategos Michael, and of the other holy heavenly bodiless powers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "4c802c8c2b5eea9bd5816afcefff83ac"
+   ]
   },
   {
    "slug": "dismissal-nov-21",
    "title": "Dismissal: Nov 21, the Entry of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious Entry, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious Entry, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "47c79c04560d306f543a36d1ae870198"
+   ]
   },
   {
    "slug": "dismissal-nov-27",
    "title": "Dismissal: Nov 27, the Sign of the God-bearer in Novgorod",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious sign that came to pass from her icon in Great Novgorod, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious sign that came to pass from her icon in Great Novgorod, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "e846de8599673734a6b7dabeefa0b0bd"
+   ]
   },
   {
    "slug": "dismissal-dec-09",
    "title": "Dismissal: Dec 9, the Conception of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious Conception, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious Conception, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "8b1c02f3df222afb72bdeb6b2167a5f6"
+   ]
   },
   {
    "slug": "dismissal-forefathers",
    "title": "Dismissal: Sunday of the Holy Forefathers",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy forefathers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy forefathers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "e837504454fb63a129176969c92712f3"
+   ]
   },
   {
    "slug": "dismissal-fathers-before-nativity",
    "title": "Dismissal: Sunday of the Holy Fathers before the Nativity",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy fathers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy fathers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "23a643543f6925850a430072699e7953"
+   ]
   },
   {
    "slug": "dismissal-dec-25",
    "title": "Dismissal: Dec 25, the Nativity of Christ",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast born in Bethlehem of Judaea and didst lie in a manger: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast born in Bethlehem of Judaea and didst lie in a manger: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "130d1363d5e96d03701b40505ef50332"
+   ]
   },
   {
    "slug": "dismissal-dec-26",
    "title": "Dismissal: Dec 26, the Synaxis of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast born in Bethlehem of Judaea and didst lie in a manger: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious synaxis, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast born in Bethlehem of Judaea and didst lie in a manger: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious synaxis, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7707360384b306a1962eef9c8eceec39"
+   ]
   },
   {
    "slug": "dismissal-sunday-after-nativity",
    "title": "Dismissal: Sunday after the Nativity of Christ",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy and righteous ancestors of God, Joseph the betrothed, and David the king, and James thy brother according to the flesh, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy and righteous ancestors of God, Joseph the betrothed, and David the king, and James thy brother according to the flesh, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "ee4098ef5b1813c792eb1cc71a5e68b6"
+   ]
   },
   {
    "slug": "dismissal-jan-01",
    "title": "Dismissal: Jan 1, the Circumcision of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who according to the law didst receive circumcision on the eighth day: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our father among the saints Basil the Great, archbishop of Caesarea in Cappadocia, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who according to the law didst receive circumcision on the eighth day: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our father among the saints Basil the Great, archbishop of Caesarea in Cappadocia, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "2ead1425084c28658bfddf96b6e0ced1"
+   ]
   },
   {
    "slug": "dismissal-jan-06",
    "title": "Dismissal: Jan 6, the Theophany of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast baptized by John in the Jordan: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast baptized by John in the Jordan: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "157600bbd3a4968ff08473de84eccc16"
+   ]
   },
   {
    "slug": "dismissal-jan-07",
    "title": "Dismissal: Jan 7, the Synaxis of John the Baptist",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast baptized by John in the Jordan: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast baptized by John in the Jordan: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "394373c776e60ffb0fb5adbd68bfcbbc"
+   ]
   },
   {
    "slug": "dismissal-feb-02",
    "title": "Dismissal: Feb 2, the Meeting of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast held in the arms of righteous Symeon: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast held in the arms of righteous Symeon: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "8e94d99b735f47e849b7a28691fd51ed"
+   ]
   },
   {
    "slug": "dismissal-mar-25",
    "title": "Dismissal: Mar 25, the Annunciation of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious Annunciation, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious Annunciation, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "f3b7309603e77cd9906120bffdf9d7da"
+   ]
   },
   {
    "slug": "dismissal-mar-26",
    "title": "Dismissal: Mar 26, the Synaxis of the Archangel Gabriel",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and through the intercession of the holy and great captain of the hosts, the Archistrategos Gabriel, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and through the intercession of the holy and great captain of the hosts, the Archistrategos Gabriel, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "181eabe992ad26f82c2b0870c6de301c"
+   ]
   },
   {
    "slug": "dismissal-may-07",
    "title": "Dismissal: May 7, the Commemoration of the Sign of the Cross of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7597578256db9651d9143efe2962ecd7"
+   ]
   },
   {
    "slug": "dismissal-may-21",
    "title": "Dismissal: May 21, the Meeting of the Wonderworking Vladimir Icon",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious meeting of her wonderworking Vladimir icon, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious meeting of her wonderworking Vladimir icon, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "fd6c475c2cefd0886df8de6de64ec7d6"
+   ]
   },
   {
    "slug": "dismissal-jun-26",
    "title": "Dismissal: Jun 26, the Appearance of the Tikhvin Icon of the Hodegetria",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking icon at Tikhvin, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking icon at Tikhvin, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "c2285e15ae37cb3bec45cbdadd1092f0"
+   ]
   },
   {
    "slug": "dismissal-jun-29",
    "title": "Dismissal: Jun 29, Peter and Paul",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised chief apostles Peter and Paul, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised chief apostles Peter and Paul, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "9d5d4a35ee99f9deba829b43a2b40969"
+   ]
   },
   {
    "slug": "dismissal-jul-02",
    "title": "Dismissal: Jul 2, the Placing of the Robe of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious placing of her robe in the church at Blachernae, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious placing of her robe in the church at Blachernae, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "4d2449b3b865592bddfa80b79467b447"
+   ]
   },
   {
    "slug": "dismissal-jul-08",
    "title": "Dismissal: Jul 8, the Appearance of the Kazan Icon of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking icon in the city of Kazan, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking icon in the city of Kazan, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "6c54b1ad3d162b46f7b2e269edfd64a7"
+   ]
   },
   {
    "slug": "dismissal-jul-09",
    "title": "Dismissal: Jul 9, the Appearance of the Mozhaisk Icon of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking icon in the city of Mozhaisk, which is at Kolocha, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking icon in the city of Mozhaisk, which is at Kolocha, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "a988e9687d159735d0305b7d1993200e"
+   ]
   },
   {
    "slug": "dismissal-jul-10",
    "title": "Dismissal: Jul 10, the Placing of the Robe of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst deign to wear thine honorable, glorious and healing robe, that is, the tunic, and that it should be laid in the glorious and most renowned reigning city of Moscow: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst deign to wear thine honorable, glorious and healing robe, that is, the tunic, and that it should be laid in the glorious and most renowned reigning city of Moscow: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "8c0693d6cf1f323f1b27987c5f631c32"
+   ]
   },
   {
    "slug": "dismissal-jul-10-sunday",
    "title": "Dismissal: Jul 10, the Placing of the Robe of the Lord, on a Sunday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and by the placing of the honorable, glorious and healing robe, that is, the tunic, in the glorious and most renowned reigning city of Moscow, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and by the placing of the honorable, glorious and healing robe, that is, the tunic, in the glorious and most renowned reigning city of Moscow, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "5246018dd19aff6d8a424427ca21d01c"
+   ]
   },
   {
    "slug": "dismissal-jul-16",
    "title": "Dismissal: Jul 16, the Synaxis of the Holy Fathers",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of our holy and God-bearing fathers, the ecumenical teachers, who assembled at the six ecumenical councils for the destruction of heresies, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of our holy and God-bearing fathers, the ecumenical teachers, who assembled at the six ecumenical councils for the destruction of heresies, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "3b286e7bfbfc7ce95f41ca22b9f66e1d"
+   ]
   },
   {
    "slug": "dismissal-jul-28",
    "title": "Dismissal: Jul 28, the Appearance of the Smolensk Icon of the God-bearer, the Hodegetria",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking Smolensk icon, the Hodegetria, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious appearance of her wonderworking Smolensk icon, the Hodegetria, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "a661f61751db8ae30366b83c23443333"
+   ]
   },
   {
    "slug": "dismissal-aug-01",
    "title": "Dismissal: Aug 1, the All-Merciful Saviour",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy martyrs, the seven Maccabees, brothers according to the flesh, and of Eleazar their teacher, and of Solomonia their mother, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy martyrs, the seven Maccabees, brothers according to the flesh, and of Eleazar their teacher, and of Solomonia their mother, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "18a32044e944321763df976122401ae7"
+   ]
   },
   {
    "slug": "dismissal-aug-06",
    "title": "Dismissal: Aug 6, the Transfiguration of the Lord",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast transfigured in majestic glory on Mount Tabor before thy disciples: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who wast transfigured in majestic glory on Mount Tabor before thy disciples: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "bccce61c49a397652976ec37262d16cd"
+   ]
   },
   {
    "slug": "dismissal-aug-15",
    "title": "Dismissal: Aug 15, the Dormition of the God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of her honorable and glorious Dormition, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of her honorable and glorious Dormition, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "f157adf1d74e460f57dba8c8f6be2abd"
+   ]
   },
   {
    "slug": "dismissal-aug-16",
    "title": "Dismissal: Aug 16, the Image Not Made by Hands",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who by thine ineffable providence, before thy voluntary Passion, wast well pleased to imprint the most holy image not made by hands of thy most pure and divine-human face upon a cloth, that is, the holy Mandylion: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who by thine ineffable providence, before thy voluntary Passion, wast well pleased to imprint the most holy image not made by hands of thy most pure and divine-human face upon a cloth, that is, the holy Mandylion: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "a03cb1ff54e42686d541b359978a4177"
+   ]
   },
   {
    "slug": "dismissal-aug-31",
    "title": "Dismissal: Aug 31, the Placing of the Belt of the Most Holy God-bearer",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious placing of her belt in Chalkoprateia, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious placing of her belt in Chalkoprateia, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "dafea8aec1c4d200fc628a3de6dc6ac2"
+   ]
   },
   {
    "slug": "dismissal-lazarus-saturday",
    "title": "Dismissal: Lazarus Saturday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come to Bethany to raise up thy friend, righteous Lazarus: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come to Bethany to raise up thy friend, righteous Lazarus: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "3f750934bf689965430dfd4fef26c6c4"
+   ]
   },
   {
    "slug": "dismissal-palm-sunday",
    "title": "Dismissal: Palm Sunday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who ridest upon the throne of the cherubim, and wast pleased to sit upon the colt of an ass: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who ridest upon the throne of the cherubim, and wast pleased to sit upon the colt of an ass: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "2638c022fd02215d35b7f47caaa3e68e"
+   ]
   },
   {
    "slug": "dismissal-palm-sunday-another",
    "title": "Dismissal: Palm Sunday (another)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come into the city of Jerusalem, and didst receive praise from the children of the Hebrews: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come into the city of Jerusalem, and didst receive praise from the children of the Hebrews: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "c6595a4af9f3705683a7c21009d825ca"
+   ]
   },
   {
    "slug": "dismissal-holy-week",
    "title": "Dismissal: Holy Week, until Great Saturday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come to thy voluntary Passion: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come to thy voluntary Passion: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "61ee664073fe1b6ed63d5ee58befc072"
+   ]
   },
   {
    "slug": "dismissal-great-saturday",
    "title": "Dismissal: Great Saturday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who for our sake wast of thine own will laid in the tomb: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who for our sake wast of thine own will laid in the tomb: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "cc86e250e5175446437171eefb631c8a"
+   ]
   },
   {
    "slug": "dismissal-great-saturday-another",
    "title": "Dismissal: Great Saturday (another)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who for us men and for our salvation didst humble thyself, and wast clothed in our poverty, and of thine own will didst endure the passion, and didst taste death, and wast laid in the tomb: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who for us men and for our salvation didst humble thyself, and wast clothed in our poverty, and of thine own will didst endure the passion, and didst taste death, and wast laid in the tomb: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7b84e5549ca38b2993f8d8954b7f6bf1"
+   ]
   },
   {
    "slug": "dismissal-pascha",
    "title": "Dismissal: Pascha and Bright Week (and the leave-taking of Pascha, at the Hours)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "675938611bf921835e80af4f656334ff"
+   ]
   },
   {
    "slug": "dismissal-thomas-sunday",
    "title": "Dismissal: Thomas Sunday",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come in to thy disciples when the doors were shut, and didst assure Thomas: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst come in to thy disciples when the doors were shut, and didst assure Thomas: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "8bc1334b38db94ae83cd1b152dfa7901"
+   ]
   },
   {
    "slug": "dismissal-myrrhbearers",
    "title": "Dismissal: Sunday of the Myrrhbearers",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy and righteous Joseph of Arimathaea, and Nicodemus, and of the holy myrrhbearing women, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of the holy and righteous Joseph of Arimathaea, and Nicodemus, and of the holy myrrhbearing women, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "ed5fd30619c11094748ed48a4add59a9"
+   ]
   },
   {
    "slug": "dismissal-mid-pentecost",
    "title": "Dismissal: Mid-Pentecost",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who at the midfeast of Pentecost didst enter the temple and teach the Pharisees and Sadducees: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who at the midfeast of Pentecost didst enter the temple and teach the Pharisees and Sadducees: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "89d924b3bd827fdbed65804efd52fa7b"
+   ]
   },
   {
    "slug": "dismissal-ascension",
    "title": "Dismissal: Ascension",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst ascend in glory into the heavens: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst ascend in glory into the heavens: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "1f8267a866d6237bc684f94cfd2c6367"
+   ]
   },
   {
    "slug": "dismissal-seventh-sunday-pascha",
    "title": "Dismissal: Seventh Sunday after Pascha",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of our holy and God-bearing fathers, the three hundred and eighteen ecumenical teachers, who assembled in Nicaea the first time against the godless Arius, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of our holy and God-bearing fathers, the three hundred and eighteen ecumenical teachers, who assembled in Nicaea the first time against the godless Arius, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "03f6cfc312cc4ebeaa22c8489b31dce8"
+   ]
   },
   {
    "slug": "dismissal-pentecost",
    "title": "Dismissal: Pentecost",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who in the form of fiery tongues didst send down the most Holy Spirit on the day of Pentecost upon thy holy disciples and apostles: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who in the form of fiery tongues didst send down the most Holy Spirit on the day of Pentecost upon thy holy disciples and apostles: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "d5b0b799413bbd4c5f0552268362cd89"
+   ]
   },
   {
    "slug": "dismissal-pentecost-vespers",
    "title": "Dismissal: Pentecost Sunday at Vespers (Monday of the Holy Spirit)",
-   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst empty thyself from the Father's divine bosom, and didst come down from heaven to earth, and didst take upon thyself our whole human nature and deify it, and with it didst straightway ascend into the heavens and sit at the right hand of God the Father; and who didst send down the divine and holy, life-giving and almighty, consubstantial and co-enthroned Spirit, equal in glory and in worship, upon thy sacred and holy disciples and apostles, and didst enlighten them thereby, and through them didst enlighten the whole world: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of thine all-glorious and all-praised Spirit-bearing holy disciples and apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->"
+   "content": "<!-- wp:paragraph {\"className\":\"is-style-prayer\"} -->\n<p class=\"is-style-prayer\">O Thou who didst empty thyself from the Father's divine bosom, and didst come down from heaven to earth, and didst take upon thyself our whole human nature and deify it, and with it didst straightway ascend into the heavens and sit at the right hand of God the Father; and who didst send down the divine and holy, life-giving and almighty, consubstantial and co-enthroned Spirit, equal in glory and in worship, upon thy sacred and holy disciples and apostles, and didst enlighten them thereby, and through them didst enlighten the whole world: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of thine all-glorious and all-praised Spirit-bearing holy disciples and apostles, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.</p>\n<!-- /wp:paragraph -->",
+   "previous": [
+    "7e2f0f1bd53e9ff8cdfcce296cd60e40"
+   ]
   },
   {
    "slug": "fasting-great-lent",
@@ -1318,23 +1533,29 @@
   {
    "service": "midnight-pascha-eve",
    "title": "In place of the canon of the God-bodied burial (Home Ustav)",
-   "items": "pascha-eve-canon-note\nthrough-the-prayers\ntrisagion-our-father\n> Lord, have mercy. (12 times)\nglory-both-now\no-come\npsalm 50\n> O Lord Jesus Christ, Son of God, have mercy on us. Amen.\nrule\npascha-eve-zapevy\nweep-not-for-me\ntrisagion-our-father\ntroparion-when-thou-didst-descend\n> Lord, have mercy. (40 times)\nglory-both-now\nmore-honorable-prostration\nending-glory-ground\ndismissal-great-saturday\n> Lord, have mercy. (3 times)",
+   "items": "pascha-eve-canon-note\nthrough-the-prayers\ntrisagion-our-father\n> Lord, have mercy. (12 times)\nglory-both-now\no-come\npsalm 50\n> O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]\nrule\npascha-eve-zapevy\nweep-not-for-me\ntrisagion-our-father\ntroparion-when-thou-didst-descend\n> Lord, have mercy. (40 times)\nglory-both-now\nmore-honorable-prostration\nending-glory-ground\ndismissal-great-saturday\n> Lord, have mercy. (3 times)",
    "season": true,
-   "previous": []
+   "previous": [
+    "c5402b0454aa5d261b81c0cc42c8300e"
+   ]
   },
   {
    "service": "matins-pascha",
    "title": "Matins and the 1st Hour on Pascha (Home Ustav)",
-   "items": "thy-resurrection-o-christ\nthrough-the-prayers\npaschal-verses\n> Lord, have mercy. (12 times)\n> O Lord Jesus Christ, Son of God, have mercy on us. Amen.\nrule\nhaving-beheld\nbright-zapevy-matins\ngod-bearer-rejoice\nchrist-is-risen-thrice\npaschal-kissing-first\n> Lord, have mercy. (40 times)\nglory-both-now\n> Lord, have mercy. (12 times)\nglory-both-now\nchrist-is-risen-thrice\nchrist-is-risen-once\ndismissal\npaschal-after-dismissal\n! Then, for the first hour:\nchrist-is-risen-thrice\nrule first-hour\nbright-god-bearer-twelve\nending-glory-no-prostrations\ndismissal-pascha-short\nprayer-of-forgiveness\ndeparting-opening-paschal",
+   "items": "thy-resurrection-o-christ\nthrough-the-prayers\npaschal-verses\n> Lord, have mercy. (12 times)\n> O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]\nrule\nhaving-beheld\nbright-zapevy-matins\ngod-bearer-rejoice\nchrist-is-risen-thrice\npaschal-kissing-first\n> Lord, have mercy. (40 times)\nglory-both-now\n> Lord, have mercy. (12 times)\nglory-both-now\nchrist-is-risen-thrice\nchrist-is-risen-once\ndismissal\npaschal-after-dismissal\n! Then, for the first hour:\nchrist-is-risen-thrice\nrule first-hour\nbright-god-bearer-twelve\nending-glory-no-prostrations\ndismissal-pascha-short\nprayer-of-forgiveness\ndeparting-opening-paschal",
    "season": true,
-   "previous": []
+   "previous": [
+    "8d1aac74fbf89ee979c1f4fb57840660"
+   ]
   },
   {
    "service": "matins-bright",
    "title": "Matins and the 1st Hour in Bright Week (Home Ustav)",
-   "items": "through-the-prayers\npaschal-verses\n> Lord, have mercy. (12 times)\n> O Lord Jesus Christ, Son of God, have mercy on us. Amen.\nrule\nhaving-beheld\nbright-zapevy-matins\ngod-bearer-rejoice\nbright-end-of-service\ndismissal\npaschal-after-dismissal\npaschal-kissing-cross\n! Then, for the first hour:\nchrist-is-risen-thrice\nrule first-hour\nbright-god-bearer-twelve\nending-glory-waist-bows\ndismissal-pascha-short\n> Lord, have mercy. (3 times)",
+   "items": "through-the-prayers\npaschal-verses\n> Lord, have mercy. (12 times)\n> O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]\nrule\nhaving-beheld\nbright-zapevy-matins\ngod-bearer-rejoice\nbright-end-of-service\ndismissal\npaschal-after-dismissal\npaschal-kissing-cross\n! Then, for the first hour:\nchrist-is-risen-thrice\nrule first-hour\nbright-god-bearer-twelve\nending-glory-waist-bows\ndismissal-pascha-short\n> Lord, have mercy. (3 times)",
    "season": true,
-   "previous": []
+   "previous": [
+    "7ea1d2dd4d83a6a89ad37b86f51f4b89"
+   ]
   },
   {
    "service": "hours-bright",

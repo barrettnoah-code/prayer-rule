@@ -74,7 +74,7 @@ class Rest {
 			'apostle' => __( 'The Apostle', 'prayer-rule' ),
 			'old'     => __( 'The Old Testament', 'prayer-rule' ),
 		);
-		$numbers = (bool) $request['verses'];
+		$numbers = true;                    // always, as on the Bible pages: the verse numbers open the Fathers' commentary
 		$loaded  = Bible::translations();
 		$html    = '';
 		$section = '';

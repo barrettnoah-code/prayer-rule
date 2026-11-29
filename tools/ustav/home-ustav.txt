@@ -55,7 +55,7 @@ O most holy Trinity, have mercy on us. O Lord, cleanse our sins. O Master, pardo
 Lord, have mercy. {(thrice)}
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.
 Our Father, who art in heaven, hallowed be thy name. Thy kingdom come. Thy will be done, as in heaven, so on earth. Give us this day our needful bread. And forgive us our debts, even as we forgive our debtors. And lead us not into temptation, but deliver us from the evil one.
-O Lord Jesus Christ, Son of God, have mercy on us. Amen.
+O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]
 
 === glory-both-now | Glory, both now
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.
@@ -199,50 +199,50 @@ Lord, have mercy. Lord, have mercy. Lord, bless. [bow rule 3]
 # ---------------------------------------------------------------- dismissals
 
 === dismissal-fathers | Dismissal: venerable fathers
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-fathers-sunday | Dismissal: venerable fathers (Sunday)
-O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-sunday | Dismissal: Sunday at Matins and the Hours
-O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-bodiless-powers | Dismissal: bodiless powers (Monday)
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and through the intercession of the honorable heavenly bodiless powers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and through the intercession of the honorable heavenly bodiless powers, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-forerunner | Dismissal: the Forerunner (Tuesday)
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the honorable and glorious prophet, forerunner and baptist John, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-cross | Dismissal: the Cross (Wednesday and Friday)
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-apostles | Dismissal: the apostles (Thursday; Sunday Vespers)
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of the holy, glorious and all-praised apostles, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-saturday | Dismissal: all the saints (Saturday)
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, through the intercession of the honorable heavenly bodiless powers, and of the honorable and glorious prophet, forerunner and baptist John, and of the holy, glorious and all-praised apostles, and of the holy and right-victorious martyrs, and of our venerable and God-bearing fathers, and of the holy and righteous ancestors of God, Joachim and Anna, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, by the power of the honorable and life-giving Cross, through the intercession of the honorable heavenly bodiless powers, and of the honorable and glorious prophet, forerunner and baptist John, and of the holy, glorious and all-praised apostles, and of the holy and right-victorious martyrs, and of our venerable and God-bearing fathers, and of the holy and righteous ancestors of God, Joachim and Anna, and of [saint], whose day it is, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-great-saint | Dismissal: a great saint or the church's saint
 ! When the feast of the church's saint, or the memory of a great saint, takes the place of the weekday dismissal:
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of [saint], whose memory we keep, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of [saint], whose memory we keep, and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-departed-one | Dismissal for one who has died
-O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, give rest to the soul of thy departed servant *N.* {(or: of thy departed handmaid N.)} in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.
+O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, give rest to the soul of thy departed servant *N.* {(or: of thy departed handmaid N.)} in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-departed-many | Dismissal for those who have died
-O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, give rest to the souls of thy departed servants, our fathers and brethren *N.*, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.
+O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, give rest to the souls of thy departed servants, our fathers and brethren *N.*, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-universal-saturday | Dismissal for the Universal Saturday
-O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.
+O Thou who hast dominion over the living and the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, in the bosom of Abraham, Isaac and Jacob, in the abodes of the righteous; and have mercy on us and save us, for thou art good and the lover of mankind.
 
 === dismissal-canon-departed-one | Saturday after the canon: for one who has died
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the soul of thy servant *N.* {(or: of thy departed handmaid N.)} unto the endless ages, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the soul of thy servant *N.* {(or: of thy departed handmaid N.)} unto the endless ages, for thou art good and the lover of mankind.
 
 === dismissal-canon-departed-many | Saturday after the canon: for those who have died
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of thy servants, our fathers and brethren, unto the endless ages, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of thy servants, our fathers and brethren, unto the endless ages, for thou art good and the lover of mankind.
 
 === dismissal-canon-universal | Saturday after the canon: the general universal dismissal
-O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, unto the endless ages, for thou art good and the lover of mankind.
+O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother, and of our venerable and God-bearing fathers, and of all the saints, have mercy on and give rest to the souls of those who have fallen asleep before us and are ever remembered, our blessed founders, fathers and brethren, who lie here, and of Orthodox Christians everywhere, unto the endless ages, for thou art good and the lover of mankind.
 
 # ---------------------------------------------------------------- daily additions
 # For those deprived of the common service (fol. 252-253). Shown by an
@@ -706,7 +706,7 @@ Truly he is risen. {(thrice)}
 And to us he hath given life eternal; we worship his Resurrection on the third day. {(bow)}
 
 === dismissal-pascha-short | Dismissal: Pascha, the short form
-O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
+O Thou who didst rise from the dead: O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mother and of all the saints, have mercy on us and save us, for thou art good and the lover of mankind.
 
 === bright-god-bearer-twelve | Bright Week: twelve bows to the God-bearer
 ! Then 12 bows to the God-bearer, with the refrain:
@@ -983,7 +983,7 @@ trisagion-our-father
 glory-both-now
 o-come
 psalm 50
-> O Lord Jesus Christ, Son of God, have mercy on us. Amen.
+> O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]
 rule
 pascha-eve-zapevy
 weep-not-for-me
@@ -1001,7 +1001,7 @@ thy-resurrection-o-christ
 through-the-prayers
 paschal-verses
 > Lord, have mercy. (12 times)
-> O Lord Jesus Christ, Son of God, have mercy on us. Amen.
+> O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]
 rule
 having-beheld
 bright-zapevy-matins
@@ -1029,7 +1029,7 @@ departing-opening-paschal
 through-the-prayers
 paschal-verses
 > Lord, have mercy. (12 times)
-> O Lord Jesus Christ, Son of God, have mercy on us. Amen.
+> O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]
 rule
 having-beheld
 bright-zapevy-matins

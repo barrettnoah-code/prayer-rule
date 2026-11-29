@@ -224,8 +224,14 @@ reading the Psalms).
 
 The Bible page is a reader: a toolbar that stays at the top while reading, over the text.
 
-- **‹ Romans 8 ›**: the previous and next chapter (also the ← and → keys), and between
-  them the picker: the books by section; a book opens its chapter numbers in place.
+- **‹ Romans | Ch 8 ›**: the previous and next chapter (also the ← and → keys), and between
+  them the book menu (the books by section; a book opens its chapter numbers in place) and
+  the chapter menu (1.4.9): every chapter of the book being read, the current one marked,
+  a dot where the Fathers comment. The Psalms in the Greek numbering are grouped by
+  kathisma (Kathismas::all, so an edited division shows here too). With the menu open,
+  typing a number jumps to it (`1`, `1 1 8`) and the arrow keys move round the grid. A book
+  of one chapter shows just its number. Typing a bare number in Go to (`118`) opens that
+  chapter of the book being read.
 - **Bible** (translation) and **Compare** (a second translation beside it), keeping the place.
 - **Go to**: type a reference — `Rom 8:28`, `1 Cor 13:4-7`, `jn 3`, `Ps 50`, `3 Kings 3`,
   `Neh 5` (in Brenton: Esdras II 15), or `8:28` in the book being read — and press Enter:
@@ -236,6 +242,9 @@ The Bible page is a reader: a toolbar that stays at the top while reading, over 
   `bible/goto`); every chapter keeps its own address, so links, bookmarks, the Back button
   and search engines work as before. Without JavaScript every control is a plain link and
   Go to works through `/bible/?go=Rom+8:28`.
+- On phones and tablets (up to 900 px wide, or any screen under 600 px tall) the toolbar
+  slides out of sight while you scroll down to read, and comes back as soon as you scroll
+  up, at the top of the reader, after Go to, and while one of its menus is open (1.4.8).
 - `/bible/` opens on Matthew 1 in the KJV the first time (BiblePages::START), and after that
   where the reader last was (remembered in their browser).
 

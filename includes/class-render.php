@@ -432,7 +432,15 @@ class Render {
 
 	/** A short line said as written; (parentheses) in red. */
 	public static function say_html( $line ) {
-		return preg_replace( '/\([^()]*\)/', '<span class="pr-red">$0</span>', self::text( $line ) );
+		$html = preg_replace( '/\([^()]*\)/', '<span class="pr-red">$0</span>', self::text( $line ) );
+		// A bow written into the line: [bow waist], [bow rule] …
+		return preg_replace_callback(
+			'/\[bow(?: [a-z0-9 ]+)?\]/',
+			function ( $m ) {
+				return do_shortcode( $m[0] );
+			},
+			$html
+		);
 	}
 
 	/** Verses of the pieces: array( array( 'psalm' => 50, 'verses' => array( n => text ) ) ). */

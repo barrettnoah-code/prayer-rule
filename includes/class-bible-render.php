@@ -118,8 +118,11 @@ class BibleRender {
 			$name = BibleMap::label( $to[0], $to[1] );
 			return '<a class="prb-arrow" data-prb-' . $dir . ' href="' . esc_url( BiblePages::url( $t, $to[0]['code'], $to[1], $with ) ) . '" title="' . esc_attr( $label . ': ' . $name ) . '" aria-label="' . esc_attr( $label . ': ' . $name ) . '">' . $sign . '</a>';
 		};
-		$here = 'chapter' === $v['type'] ? BibleMap::label( $book, $c ) : ( $book ? $book['name'] : __( 'Books', 'prayer-rule' ) );
-		$out .= '<div class="prb-bar-group prb-where">' . $arrow( 'prev' ) . self::menu( 'prb-picker', '<span class="prb-here">' . esc_html( $here ) . '</span>', __( 'Choose a book and chapter', 'prayer-rule' ), self::picker( $t, $with, $code ) ) . $arrow( 'next' ) . '</div>';
+		$here = $book ? $book['name'] : __( 'Books', 'prayer-rule' );
+		$out .= '<div class="prb-bar-group prb-where">' . $arrow( 'prev' )
+			. self::menu( 'prb-picker', '<span class="prb-here" data-label="' . esc_attr( 'chapter' === $v['type'] ? BibleMap::label( $book, $c ) : '' ) . '">' . esc_html( $here ) . '</span>', __( 'Choose a book', 'prayer-rule' ), self::picker( $t, $with, $code ) )
+			. ( $book ? self::chapter_menu( $t, $book, 'chapter' === $v['type'] ? (int) $c : 0, $with ) : '' )
+			. $arrow( 'next' ) . '</div>';
 
 		// Translation and compare.
 		$items = '';
@@ -194,6 +197,46 @@ class BibleRender {
 			$html .= '</ul>';
 		}
 		return $html . '</div><div class="prb-pick-chapters" hidden></div>';
+	}
+
+	/**
+	 * The chapter menu beside the book: every chapter of the book being read, the current
+	 * one marked, dots where the Fathers comment; the Psalms (in the Greek numbering)
+	 * grouped by kathisma. A book of one chapter shows just its number.
+	 */
+	private static function chapter_menu( $t, array $book, $c, $with ) {
+		$chs  = BibleMap::chapters( $t, $book );
+		$psa  = 'PSA' === $book['code'];
+		$word = $psa ? __( 'Psalm', 'prayer-rule' ) : __( 'Chapter', 'prayer-rule' );
+		if ( 1 === count( $chs ) ) {
+			return '<span class="prb-chap-one" title="' . esc_attr( $word ) . '">' . (int) $chs[0] . '</span>';
+		}
+		$marks = Commentary::chapters_with( $t, $book );
+		$kath  = array();                       // first psalm => kathisma number
+		if ( $psa && ( ! BibleMap::hebrew_psalter( $t ) || BibleMap::greek_view( $t ) ) ) {
+			foreach ( Kathismas::all() as $k => $stases ) {
+				$first = $stases[0][0][0] ?? 0;
+				if ( $first && ! isset( $kath[ (int) $first ] ) ) {
+					$kath[ (int) $first ] = (int) $k;
+				}
+			}
+		}
+		$list = '';
+		foreach ( $chs as $n ) {
+			$n = (int) $n;
+			if ( isset( $kath[ $n ] ) ) {
+				/* translators: %d: kathisma number */
+				$list .= '<li class="prb-chap-group">' . esc_html( sprintf( __( 'Kathisma %d', 'prayer-rule' ), $kath[ $n ] ) ) . '</li>';
+			}
+			$cls = trim( ( $n === $c ? 'is-current' : '' ) . ( isset( $marks[ $n ] ) ? ' has-comm' : '' ) );
+			$list .= '<li><a href="' . esc_url( BiblePages::url( $t, $book['code'], $n, $with ) ) . '"' . ( $cls ? ' class="' . $cls . '"' : '' )
+				. ( $n === $c ? ' aria-current="page"' : '' ) . ( isset( $marks[ $n ] ) ? ' title="' . esc_attr__( 'With commentary', 'prayer-rule' ) . '"' : '' ) . '>' . $n . '</a></li>';
+		}
+		$body = '<p class="prb-chap-head"><span class="prb-pick-name">' . esc_html( $book['name'] ) . '</span>'
+			. ( $marks ? ' <span class="prb-key"><span class="prb-dot"></span> ' . esc_html__( 'with commentary', 'prayer-rule' ) . '</span>' : '' ) . '</p>'
+			. '<ul class="prb-pick-nums prb-chap-nums">' . $list . '</ul>';
+		$summary = $c ? '<span class="prb-menu-key">' . esc_html( $psa ? __( 'Ps', 'prayer-rule' ) : __( 'Ch', 'prayer-rule' ) ) . '</span> ' . $c : esc_html( $word );
+		return self::menu( 'prb-chapter', $summary, $psa ? __( 'Choose a psalm', 'prayer-rule' ) : __( 'Choose a chapter', 'prayer-rule' ), $body );
 	}
 
 	// ---------------------------------------------------------------- a translation's books
@@ -451,7 +494,10 @@ class BibleRender {
 .pr-bible a:hover{text-decoration:underline}
 .pr-bible .screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
 /* the toolbar */
-.pr-bible .prb-bar{position:sticky;top:var(--wp-admin--admin-bar--height,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:.5em .75em;padding:.55em .6em;margin:0 0 1.4em;background:var(--prb-bg);border:1px solid var(--prb-line);border-radius:10px;box-shadow:0 4px 14px -10px rgba(0,0,0,.35)}
+.pr-bible .prb-bar{position:sticky;top:var(--wp-admin--admin-bar--height,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:.5em .75em;padding:.55em .6em;margin:0 0 1.4em;background:var(--prb-bg);border:1px solid var(--prb-line);border-radius:10px;box-shadow:0 4px 14px -10px rgba(0,0,0,.35);transition:transform .25s ease,box-shadow .25s ease}
+/* on small screens the toolbar slides away while reading on, and back on scrolling up (assets/bible.js) */
+.pr-bible.is-bar-hidden .prb-bar{transform:translateY(calc(-100% - var(--wp-admin--admin-bar--height,0px) - 4px));box-shadow:none;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.pr-bible .prb-bar{transition:none}}
 .pr-bible .prb-bar-group{display:flex;align-items:center;gap:.35em}
 .pr-bible .prb-right{margin-left:0}
 .pr-bible .prb-arrow{display:inline-flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;border:1px solid var(--prb-line);border-radius:8px;color:inherit;font-size:1.15em;line-height:1}
@@ -492,6 +538,16 @@ class BibleRender {
 .pr-bible .prb-pick-nums a{display:block;text-align:center;padding:.4em 0;border:1px solid var(--prb-line);border-radius:6px;color:inherit}
 .pr-bible .prb-pick-nums a:hover,.pr-bible .prb-pick-nums a:focus{border-color:var(--prb-red);text-decoration:none}
 .pr-bible .prb-pick-nums a.is-current{background:var(--prb-red);border-color:var(--prb-red);color:#fff}
+.pr-bible .prb-chapter>summary{font-weight:600}
+.pr-bible .prb-chapter>summary .prb-menu-key{font-weight:400}
+.pr-bible .prb-chap-one{display:inline-flex;align-items:center;padding:.38em .75em;border:1px solid var(--prb-line);border-radius:8px;font-weight:600}
+.pr-bible .prb-chap-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1em;margin:0 0 .7em}
+.pr-bible .prb-chap-head .prb-key{margin:0;font-size:.8em}
+.pr-bible .prb-chap-nums a{position:relative}
+.pr-bible .prb-chap-nums a.has-comm::after{content:"";position:absolute;top:.25em;right:.25em;width:.32em;height:.32em;border-radius:50%;background:var(--prb-red)}
+.pr-bible .prb-chap-nums a.is-current.has-comm::after{background:#fff}
+.pr-bible .prb-chap-group{grid-column:1/-1;margin:.5em 0 0;font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--prb-red)}
+.pr-bible .prb-chap-group:first-child{margin-top:0}
 /* Go to */
 .pr-bible .prb-goto{position:relative;flex:1 1 14em;display:flex;align-items:center;margin:0}
 .pr-bible .prb-goto input[type=search]{width:100%;margin:0;padding:.42em 2.2em .42em .75em;border:1px solid var(--prb-line);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:.95em;line-height:1.4;box-shadow:none}
@@ -550,14 +606,26 @@ class BibleRender {
 .pr-bible .prb-work{font-style:italic}
 .pr-bible .prb-all{margin:.5em 0 0;font-size:.9em}
 .pr-bible .prb-notice{font-size:.78em;opacity:.65;margin:1.6em 0 0;line-height:1.45}
+@media (max-width:600px){
+/* below 600 px the WordPress admin bar scrolls away with the page, so the toolbar goes to the very top */
+.pr-bible .prb-bar{top:0}
+.pr-bible.is-bar-hidden .prb-bar{transform:translateY(calc(-100% - 4px))}
+.pr-bible .prb-v,.pr-bible .prb-row{scroll-margin-top:calc(var(--prb-bar-h,5.5em) + .9em)}
+html:has(.pr-bible){scroll-padding-top:0}
+}
 @media (max-width:640px){
-.pr-bible .prb-bar{padding:.45em;gap:.45em;border-radius:0;margin-left:-.5em;margin-right:-.5em;border-left:0;border-right:0}
+.pr-bible .prb-bar{padding:.4em;gap:.4em;border-radius:0;margin-left:-.5em;margin-right:-.5em;border-left:0;border-right:0}
 .pr-bible .prb-where{flex:1 1 100%}
 .pr-bible .prb-picker{flex:1 1 auto}
 .pr-bible .prb-picker>summary{width:100%;min-width:0;box-sizing:border-box}
-.pr-bible .prb-goto{flex:1 1 100%}
+.pr-bible .prb-chapter>summary,.pr-bible .prb-chap-one{padding-left:.55em;padding-right:.55em}
+.pr-bible .prb-chap-nums{grid-template-columns:repeat(auto-fill,minmax(2.6em,1fr))}
+.pr-bible .prb-arrow{width:2em;height:2em}
+.pr-bible .prb-menu>summary{padding:.32em .6em}
+.pr-bible .prb-goto{flex:1 1 7em;min-width:0}
+.pr-bible .prb-goto input[type=search]{padding-top:.32em;padding-bottom:.32em}
 .pr-bible .prb-right{margin-left:0}
-.pr-bible .prb-menu-key{display:none}
+.pr-bible .prb-trans .prb-menu-key,.pr-bible .prb-compare.is-on .prb-menu-key{display:none}
 .pr-bible .prb-trans .prb-panel,.pr-bible .prb-compare .prb-panel{left:0;width:auto}
 .pr-bible .prb-pick-list{grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr))}
 .pr-bible .prb-heads{column-gap:.8em;font-size:.9em}
