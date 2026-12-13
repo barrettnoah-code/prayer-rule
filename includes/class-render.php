@@ -185,6 +185,10 @@ class Render {
 			} elseif ( 'additions' === $step['type'] ) {
 				$slug = $info ? Dismissals::additions( $service_key, $info, 'compline' === $service_key || 'midnight' === $service_key ? $day_feast : $feast ) : Dismissals::slug( $service_key, $day, 'additions' );
 				if ( '' !== $slug ) {
+					$intro = self::text_step( 'daily-additions-intro' );   // said in addition to the portion, whatever it is
+					if ( 'text' === $intro['type'] ) {
+						$out[] = $intro;
+					}
 					$out[] = self::text_step( $slug );
 				}
 			} else {

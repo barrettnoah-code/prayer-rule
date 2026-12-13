@@ -246,6 +246,9 @@ O Lord Jesus Christ, Son of God, for the sake of the prayers of thy most pure Mo
 # For those deprived of the common service (fol. 252-253). Shown by an
 # "additions" line in an order, chosen by service and day (Dismissals screen).
 
+=== daily-additions-intro | Daily additions: what they are
+! The daily additions. The book adds these for those deprived of the common service, to be kept every day as well: after the portion of the rule, whether that is kathismas or ladders of the Jesus Prayer. They are not a portion to choose, as the forms of the Cell Rule are, but are said in addition to it, with their own bows. Where the book gives no number of bows, it leaves the number to you.
+
 === additions-vespers | Daily additions: Vespers
 ! After finishing the kathismas or the lestovkas of Jesus Prayers, pray to the most holy God-bearer as much as you are able and wish: a lestovka, or [bow rule word 50], or 12. Do the same for the saints who fall on that date.
 ! This is done with [bow rule words]: say each zapev given below over and over, once with every [bow rule word], or once for each step of the lestovka.
