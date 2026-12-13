@@ -54,7 +54,7 @@ Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, a
 O most holy Trinity, have mercy on us. O Lord, cleanse our sins. O Master, pardon our iniquities. O Holy One, visit and heal our infirmities, for thy name's sake.
 Lord, have mercy. {(thrice)}
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and unto the ages of ages. Amen.
-Our Father, who art in heaven, hallowed be thy name. Thy kingdom come. Thy will be done, as in heaven, so on earth. Give us this day our needful bread. And forgive us our debts, even as we forgive our debtors. And lead us not into temptation, but deliver us from the evil one.
+Our Father, who art in heaven, hallowed be thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our needful bread. And forgive us our debts, even as we forgive our debtors. And lead us not into temptation, but deliver us from the evil one.
 O Lord Jesus Christ, Son of God, have mercy on us. Amen. [bow waist]
 
 === glory-both-now | Glory, both now
@@ -174,15 +174,13 @@ O Master, have mercy on me for thy goodness' sake, and suffer me not to stray fr
 O Lord Jesus Christ, Son of God, bless and sanctify and preserve me by the power of thy life-giving Cross.
 
 === god-bearer-prayers | Prayers to the God-bearer
-! Then make 100 waist bows with the prayer:
-My most holy Lady, God-bearer, save me a sinner.
-! The book sets these 100 after the full rule of 300 prostrations to the ground and 600 Jesus Prayers. For anyone who cannot keep that, it gives shorter forms, each with fewer prayers to the God-bearer:
-! 200 prostrations and 400 Jesus Prayers, then 100 to the God-bearer;
-! or 100 prostrations and 200 Jesus Prayers, then 50 to the God-bearer;
-! or, at the least, 50 prostrations and 100 Jesus Prayers, with no number given for the God-bearer.
+! In the Cell Rule this place is filled from the member's own rule: the Jesus Prayers with their prostrations, then the waist bows to the God-bearer, in the form chosen (the book's full form, or one of its shorter ones). With kathismas alone, none of it is shown.
+
+=== god-bearer-bows | The prayer to the God-bearer, with waist bows
+My most holy Lady, God-bearer, save me a sinner. [bow waist each]
 
 === it-is-truly-meet | It is truly meet
-It is truly meet to bless thee, O God-bearer, ever blessed and most unblemished, and the Mother of our God. More honorable than the cherubim, and truly more glorious than the seraphim, without corruption, having borne God the Word; who art the God-bearer, thee do we magnify.
+It is truly meet to bless thee, O God-bearer, ever blessed and most unblemished, and the Mother of our God. More honorable than the cherubim, and truly more glorious than the seraphim, without corruption, having borne God the Word; who art the God-bearer, thee do we magnify. [bow great]
 
 === cell-troparia | Troparia: Have mercy on us, O Lord
 ! Troparia, Tone 6.

@@ -606,12 +606,16 @@
 			s.portions.forEach(function (p) {
 				var v = portionOf(s.key, p.key);
 				var k = [[0, 'none']].concat(p.kathismas.map(function (n) { return [n, n]; }));
-				var l = [[0, 'none']].concat(p.ladders.map(function (n) { return [n, half(n)]; }));
+				var l = ladderChoices(p, v.ladders);
 				body.appendChild(el('div', { class: 'pr-card-row' }, [
 					s.portions.length > 1 ? el('span', { class: 'pr-row-label', text: p.name }) : null,
 					fld('Kathismas', select(k, v.kathismas, function (x) { v.kathismas = +x; saveSettings(); if (s.key === UI.service) { show(); } })),
-					fld('Ladders', select(l, v.ladders, function (x) { v.ladders = +x; saveSettings(); if (s.key === UI.service) { show(); } }))
+					fld(p.forms ? 'Jesus Prayers' : 'Ladders', select(l, v.ladders, function (x) { v.ladders = +x; saveSettings(); if (p.forms) { drawSettings(); } if (s.key === UI.service) { show(); } }))
 				]));
+				if (p.forms) {
+					var chosen = p.forms.filter(function (f) { return f[0] === v.ladders; })[0];
+					body.appendChild(el('p', { class: 'pr-note', text: (chosen ? chosen[2] + '. ' : '') + 'The book’s full rule or one of its shorter forms: the prostrations follow the day’s bows, and the prayers to the God-bearer are waist bows after the Jesus Prayers. With “none”, only the kathismas are read, and none of this is shown.' }));
+				}
 			});
 			if (s.key === 'cell-rule') {
 				// The Home Ustav gives the prayers before sleep for the more ascetic; kept with the Cell Rule, never counted apart.
@@ -1144,6 +1148,12 @@
 		});
 		return ul;
 	}
+	/** The amounts a portion offers: ladders, or for the Cell Rule the book's forms (and an earlier choice kept). */
+	function ladderChoices(p, current) {
+		var l = [[0, p.forms ? 'none (kathismas only)' : 'none']].concat(p.forms ? p.forms.map(function (f) { return [f[0], f[1]]; }) : p.ladders.map(function (n) { return [n, half(n)]; }));
+		if (current && !l.some(function (o) { return o[0] === current; })) { l.push([current, half(current) + (current > 1 ? ' ladders' : ' ladder') + (p.forms ? ' (an earlier choice)' : '')]); }
+		return l;
+	}
 	function portionText(v) {
 		var a = [];
 		if (v.kathismas) { a.push(v.kathismas + (v.kathismas === 1 ? ' kathisma' : ' kathismas')); }
@@ -1203,13 +1213,12 @@
 			t.appendChild(el('tr', {}, [el('th', { colspan: '3' }, [el('label', {}, [cb, ' ', el('strong', { text: s.name })])])]));
 			s.portions.forEach(function (p) {
 				var v = svc.portions[p.key] || (svc.portions[p.key] = { kathismas: 0, ladders: 0 });
-				var k = [[0, 'none']].concat(p.kathismas.map(function (n) { return [n, n]; })), l = [[0, 'none']].concat(p.ladders.map(function (n) { return [n, half(n)]; }));
+				var k = [[0, 'none']].concat(p.kathismas.map(function (n) { return [n, n]; })), l = ladderChoices(p, v.ladders);
 				if (v.kathismas && !p.kathismas.some(function (n) { return n === v.kathismas; })) { k.push([v.kathismas, v.kathismas]); }
-				if (v.ladders && !p.ladders.some(function (n) { return n === v.ladders; })) { l.push([v.ladders, half(v.ladders)]); }
 				t.appendChild(el('tr', {}, [
 					el('td', { text: s.portions.length > 1 ? p.name : '' }),
 					el('td', {}, ['kathismas ', select(k, v.kathismas, function (x) { v.kathismas = +x; })]),
-					el('td', {}, ['ladders ', select(l, v.ladders, function (x) { v.ladders = +x; })])
+					el('td', {}, [p.forms ? 'Jesus Prayers ' : 'ladders ', select(l, v.ladders, function (x) { v.ladders = +x; })])
 				]));
 			});
 		});

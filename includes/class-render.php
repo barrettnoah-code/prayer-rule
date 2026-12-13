@@ -143,6 +143,9 @@ class Render {
 			}
 		}
 		foreach ( $order_steps as $step ) {
+			if ( 'cell-rule' === $service_key && 'text' === $step['type'] && 'god-bearer-prayers' === $step['slug'] ) {
+				continue;                            // the Cell Rule's prayers to the God-bearer come with its Jesus Prayers (rule_steps)
+			}
 			if ( 'rule' === $step['type'] ) {
 				$portion = $context['portions'][ $step['portion'] ] ?? array();
 				if ( empty( $portion['start'] ) && null !== $bookmark ) {
@@ -152,7 +155,7 @@ class Render {
 				$bookmark = ( ( $first - 1 + max( 0, (int) ( $portion['kathismas'] ?? 0 ) ) ) % 20 ) + 1;
 				$name    = $service['portions'][ $step['portion'] ]['name'] ?? $step['portion'];
 				self::$phase = 'rule';
-				$out     = array_merge( $out, self::rule_steps( $portion, $name, $translation, ! empty( $context['lent'] ), ! empty( $context['lent'] ) || ! empty( $context['troparia'] ) ) );
+				$out     = array_merge( $out, self::rule_steps( $portion, $name, $translation, ! empty( $context['lent'] ), ! empty( $context['lent'] ) || ! empty( $context['troparia'] ), 'cell-rule' === $service_key ) );
 				self::$phase = 'after';
 			} elseif ( 'psalm' === $step['type'] ) {
 				$out[] = array(
@@ -244,7 +247,7 @@ class Render {
 	 * $troparia, after each kathisma the Trisagion through the Our Father, the
 	 * kathisma's troparia and prayer, and, before the next kathisma, "O come".
 	 */
-	private static function rule_steps( $portion, $name, $translation, $lent, $troparia = false ) {
+	private static function rule_steps( $portion, $name, $translation, $lent, $troparia = false, $cell = false ) {
 		$kathismas = max( 0, (int) ( $portion['kathismas'] ?? 0 ) );
 		$start     = min( 20, max( 1, (int) ( $portion['start'] ?? 1 ) ) );
 		$ladders   = max( 0, round( (float) ( $portion['ladders'] ?? 0 ) * 2 ) / 2 );
@@ -285,7 +288,7 @@ class Render {
 		if ( $ladders > 0 ) {
 			$prayer  = '' !== $texts['jesus_prayer'] ? Texts::find( $texts['jesus_prayer'] ) : null;
 			$after   = '' !== $texts['after_stasis'] ? Texts::find( $texts['after_stasis'] ) : null;
-			$steps[] = array(
+			$step = array(
 				'type'    => 'ladders',
 				'ladders' => $ladders,
 				'label'   => Services::ladders_label( $ladders ),
@@ -293,6 +296,24 @@ class Render {
 				'after'   => $after ? Texts::html( $after ) : '',
 				'lent'    => $lent,
 			);
+			if ( $cell ) {
+				// The Cell Rule (fol. 172v-173): the Jesus Prayers with their prostrations, "then"
+				// 100 waist bows to the God-bearer; or one of the book's shorter forms.
+				$form = Services::CELL_FORMS[ (int) $ladders ] ?? null;
+				if ( $form ) {
+					/* translators: 1: "300 prostrations" (or "300 bows" on a day without prostrations), 2: number of Jesus Prayers */
+					$step['label'] = sprintf( __( 'Make %1$s, with %2$d Jesus Prayers:', 'prayer-rule' ), do_shortcode( '[bow rule word ' . $form[0] . ']' ), $form[1] );
+					$step['after'] = '';
+					$step['lent']  = false;
+				}
+				$bows          = $form ? $form[2] : 100;
+				$god_bearer    = Texts::find( 'god-bearer-bows' );
+				$step['cell']  = $bows
+					/* translators: %d: number of waist bows */
+					? '<p class="pr-rubric">' . esc_html( sprintf( __( 'Then make %d waist bows with the prayer:', 'prayer-rule' ), $bows ) ) . '</p>' . ( $god_bearer ? Texts::html( $god_bearer ) : '' )
+					: '<p class="pr-rubric">' . esc_html__( 'In this shortest form the book gives no prayers to the God-bearer.', 'prayer-rule' ) . '</p>';
+			}
+			$steps[] = $step;
 		}
 		if ( ! $steps ) {
 			$steps[] = array(
@@ -542,6 +563,7 @@ class Render {
 					if ( $step['lent'] ) {
 						$html .= '<p class="pr-rubric">' . esc_html__( 'In Great Lent, make 17 prostrations to the ground for each ladder.', 'prayer-rule' ) . '</p>';
 					}
+					$html .= $step['cell'] ?? '';
 					$html .= '</section>';
 					break;
 				case 'empty-rule':

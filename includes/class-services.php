@@ -65,6 +65,32 @@ class Services {
 		);
 	}
 
+	/**
+	 * The Cell Rule's forms of the Jesus Prayer, as the Home Ustav gives them
+	 * (fol. 172v-173): ladders => array( prostrations, Jesus Prayers, waist bows
+	 * to the God-bearer ). The full rule, then the shorter forms for "anyone who
+	 * cannot fulfill this"; the shortest names no prayers to the God-bearer.
+	 */
+	const CELL_FORMS = array(
+		6 => array( 300, 600, 100 ),
+		4 => array( 200, 400, 100 ),
+		2 => array( 100, 200, 50 ),
+		1 => array( 50, 100, 0 ),
+	);
+
+	/** A Cell Rule form as words, for the settings. */
+	public static function cell_form_label( $ladders ) {
+		$f = self::CELL_FORMS[ (int) $ladders ] ?? null;
+		if ( ! $f ) {
+			return '';
+		}
+		return $f[2]
+			/* translators: 1: prostrations, 2: Jesus Prayers, 3: prayers to the God-bearer */
+			? sprintf( __( '%1$d prostrations, %2$d Jesus Prayers, %3$d to the God-bearer', 'prayer-rule' ), $f[0], $f[1], $f[2] )
+			/* translators: 1: prostrations, 2: Jesus Prayers */
+			: sprintf( __( '%1$d prostrations, %2$d Jesus Prayers', 'prayer-rule' ), $f[0], $f[1] );
+	}
+
 	/** Saved settings merged over the defaults. */
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
@@ -84,6 +110,18 @@ class Services {
 					'kathismas' => $kathismas ? $kathismas : self::amounts( $p[1] ), // empty = suggested
 					'ladders'   => $ladders ? $ladders : self::amounts( $p[2] ),
 				);
+				if ( 'cell-rule' === $key ) {        // the book's forms, not amounts of one's choosing
+					$row['portions'][ $portion ]['ladders'] = array_keys( self::CELL_FORMS );
+					$row['portions'][ $portion ]['forms']   = array();
+					foreach ( self::CELL_FORMS as $n => $f ) {
+						$row['portions'][ $portion ]['forms'][] = array(
+							$n,
+							/* translators: %d: number of Jesus Prayers */
+							sprintf( 6 === $n ? __( '%d (the full rule)', 'prayer-rule' ) : __( '%d', 'prayer-rule' ), $f[1] ),
+							self::cell_form_label( $n ),
+						);
+					}
+				}
 			}
 			$out[ $key ] = $row;
 		}

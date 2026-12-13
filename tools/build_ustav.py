@@ -308,8 +308,12 @@ def paragraph(line):
         style, text = 'is-style-rubric', line[2:]
     else:
         style, text = 'is-style-prayer', line
+    body = inline(text)
+    if style == 'is-style-prayer':
+        # "{Glory:} O Lord …": the red runs on through the prayer's first letter.
+        body = re.sub(r'^(<span class="pr-red">[^<]*</span>\s*)([^\s<])', r'\1<span class="pr-red">\2</span>', body)
     return ('<!-- wp:paragraph {"className":"%s"} -->\n<p class="%s">%s</p>\n<!-- /wp:paragraph -->'
-            % (style, style, inline(text)))
+            % (style, style, body))
 
 
 def main():

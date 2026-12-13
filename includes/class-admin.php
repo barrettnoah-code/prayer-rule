@@ -246,7 +246,11 @@ class Admin {
 								<?php endif; ?>
 								<td><?php echo esc_html( $p['name'] ); ?><?php echo 'main' !== $portion ? ' <code>rule ' . esc_html( $portion ) . '</code>' : ''; ?></td>
 								<td><input type="text" class="small-text" style="width:8em" name="services[<?php echo esc_attr( $key ); ?>][portions][<?php echo esc_attr( $portion ); ?>][kathismas]" value="<?php echo esc_attr( implode( ', ', $p['kathismas'] ) ); ?>"></td>
+								<?php if ( 'cell-rule' === $key ) : ?>
+								<td><?php esc_html_e( 'The book\'s forms of the Jesus Prayer (fixed)', 'prayer-rule' ); ?></td>
+								<?php else : ?>
 								<td><input type="text" class="small-text" style="width:10em" name="services[<?php echo esc_attr( $key ); ?>][portions][<?php echo esc_attr( $portion ); ?>][ladders]" value="<?php echo esc_attr( implode( ', ', $p['ladders'] ) ); ?>"></td>
+								<?php endif; ?>
 							</tr>
 							<?php $first = false; ?>
 						<?php endforeach; ?>

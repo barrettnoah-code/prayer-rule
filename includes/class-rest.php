@@ -156,6 +156,7 @@ class Rest {
 					'name'      => $p['name'],
 					'kathismas' => $p['kathismas'],
 					'ladders'   => $p['ladders'],
+					'forms'     => $p['forms'] ?? null,     // the Cell Rule: the book's forms of the Jesus Prayer
 				);
 			}
 			$list[] = array(
