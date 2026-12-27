@@ -41,6 +41,12 @@ The psalms show as continuous text, each psalm (or its part in a stasis)
 one paragraph; a member can switch to one verse per line in the Psalter
 settings.
 
+With the Commandments plugin (0.2.1 or later), the Scripture reading of the
+present day opens with one of Christ's commandments, with a button to mark it
+studied. It is never shown in the services. That mark belongs to the
+Commandments plugin: it is saved with the member's account there, not in the
+encrypted record here, and is not shared with a nastavnik.
+
 Under "Nastavnik" a member can share their rule and record with any
 number of people (each must have set up a private rule of their own). The
 nastavnik sees the rule, the reports and the record, and can send messages
@@ -87,7 +93,8 @@ by phone shows that no one has swapped a key.
 The site keeps one row of ciphertext per member (`includes/class-vault.php`)
 and cannot read it; nor can its administrators or its host. They can see
 only that a member has set up a rule, its size and when it last changed,
-and who shares with whom and when they write — never what. A
+and who shares with whom and when they write — never what. (Commandments marked
+as studied are another plugin's record and are not encrypted.) A
 lost passphrase can be replaced with the recovery code; if both are lost,
 no one can open the rule. Deleting the plugin keeps these rows.
 
@@ -198,6 +205,17 @@ is two places at once (Brenton's Malachi 3), nor when the member has turned vers
 off. Note: the Douay-Rheims (after the Latin) has Matthew 5:4 and 5:5 the other way round;
 the lemma at the head of each entry shows which verse it means.
 
+### The site's articles and canons (1.7.0, with Scripture Index)
+
+On the Bible pages, a verse that the site's Church Fathers' articles, canons or Old Believer
+articles cite or quote has their number after it; it opens them under the verse, each with the
+passage and a link to it. What speaks of the chapter as a whole (or of more than twelve verses at
+once) stands under the chapter. includes/class-articles.php asks Scripture Index for them
+(`scrx_chapter()`), which numbers everything as the KJV; `data/verse-map.json`, made by
+`python3 tools/build_verse_map.py`, says where each verse of the Douay-Rheims, Wycliffe and Brenton is there.
+Run it again if those files change. Never in the services or the Scripture reading. Without Scripture
+Index nothing is shown.
+
 ## The Bible pages (1.3.0; Psalms in the Greek numbering from 1.3.1; the reader from 1.4.0)
 
 The four Bibles, to read on the site, on one page "Bible" holding
@@ -245,6 +263,8 @@ The Bible page is a reader: a toolbar that stays at the top while reading, over 
 - On phones and tablets (up to 900 px wide, or any screen under 600 px tall) the toolbar
   slides out of sight while you scroll down to read, and comes back as soon as you scroll
   up, at the top of the reader, after Go to, and while one of its menus is open (1.4.8).
+- Another plugin can show the reader on its own page with `BiblePages::embed()` (1.6.1; Homepage Bar
+  does). There it leaves the page's address, title and Back button alone.
 - `/bible/` opens on Matthew 1 in the KJV the first time (BiblePages::START), and after that
   where the reader last was (remembered in their browser).
 

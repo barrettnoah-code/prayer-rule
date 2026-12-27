@@ -287,10 +287,10 @@ class BibleRender {
 	// ---------------------------------------------------------------- a chapter
 
 	/** A chapter's verses as paragraphs; $ids: give each an anchor (#v5); $links: Commentary::verse_links(). */
-	private static function verses( array $chapter, $ids = true, array $links = array() ) {
+	private static function verses( array $chapter, $ids = true, array $links = array(), array $arts = array() ) {
 		$html = '' !== $chapter['title'] ? '<p class="prb-title">' . esc_html( $chapter['title'] ) . '</p>' : '';
 		foreach ( $chapter['verses'] as $i => $v ) {
-			$html .= self::mark( $chapter, $i ) . self::verse( $v, $ids, $links );
+			$html .= self::mark( $chapter, $i ) . self::verse( $v, $ids, $links, $arts );
 		}
 		return $html;
 	}
@@ -300,9 +300,9 @@ class BibleRender {
 		return isset( $chapter['marks'][ $i ] ) ? '<p class="prb-mark">' . esc_html( $chapter['marks'][ $i ] ) . '</p>' : '';
 	}
 
-	private static function verse( array $v, $ids = true, array $links = array() ) {
+	private static function verse( array $v, $ids = true, array $links = array(), array $arts = array() ) {
 		$id = $ids ? ' id="v' . esc_attr( $v[0] ) . '"' : '';
-		return '<p class="prb-v"' . $id . '><span class="prb-vn">' . Commentary::verse_number( $v[0], $links ) . '</span> ' . esc_html( $v[1] ) . '</p>';
+		return '<p class="prb-v"' . $id . '><span class="prb-vn">' . Commentary::verse_number( $v[0], $links ) . '</span> ' . esc_html( $v[1] ) . Articles::mark( $v[0], $arts ) . '</p>';
 	}
 
 	/** Verse labels in order: 2 < 2a < 2b < 3. */
@@ -312,7 +312,7 @@ class BibleRender {
 	}
 
 	/** Two chapters verse beside verse: rows by verse label, "—" where one has none. */
-	private static function rows( array $a, array $b, array $links_a = array(), array $links_b = array() ) {
+	private static function rows( array $a, array $b, array $links_a = array(), array $links_b = array(), array $arts = array() ) {
 		$by = array();
 		foreach ( array( 0 => $a, 1 => $b ) as $side => $ch ) {
 			foreach ( $ch['verses'] as $i => $v ) {
@@ -329,11 +329,16 @@ class BibleRender {
 			$id    = isset( $pair[0] ) ? ' id="v' . esc_attr( $pair[0][0] ) . '"' : '';
 			$html .= '<div class="prb-row"' . $id . '>';
 			foreach ( array( 0, 1 ) as $side ) {
-				$html .= '<div class="prb-cell">' . ( isset( $pair[ $side ] ) ? $pair[ $side ][2] . self::verse( $pair[ $side ], false, $side ? $links_b : $links_a ) : '<p class="prb-v is-none">—</p>' ) . '</div>';
+				$html .= '<div class="prb-cell">' . ( isset( $pair[ $side ] ) ? $pair[ $side ][2] . self::verse( $pair[ $side ], false, $side ? $links_b : $links_a, $side ? array() : $arts ) : '<p class="prb-v is-none">—</p>' ) . '</div>';
 			}
 			$html .= '</div>';
 		}
 		return '<div class="prb-rows">' . $html . '</div>';
+	}
+
+	/** What the script asks for a verse's articles with. */
+	private static function here( $t, $code, $c ) {
+		return ' data-prb-at="' . esc_attr( http_build_query( array_filter( array( 't' => $t, 'book' => $code, 'c' => (int) $c, 'numbering' => BibleMap::$hebrew ? 'hebrew' : '' ) ) ) ) . '"';
 	}
 
 	private static function chapter( $t, array $book, $c, $with ) {
@@ -369,10 +374,15 @@ class BibleRender {
 
 		$places = BibleMap::places( $t, $code, $c );
 		$links  = $text ? Commentary::verse_links( $t, $code, $c, $text['verses'], $places ) : array();
+		$on     = $text ? Articles::on( $t, $code, $c, $text['verses'] ) : array();
+		$arts   = Articles::counts( $on );
+		if ( $arts ) {
+			$html .= '<p class="prb-key prb-art-key"><span class="prb-art">' . (int) max( $arts ) . '</span> ' . esc_html__( 'articles and canons on the verse', 'prayer-rule' ) . '</p>';
+		}
 		if ( ! $text ) {
 			$html .= '<p>' . esc_html__( 'This chapter is not loaded yet.', 'prayer-rule' ) . '</p>';
 		} elseif ( ! $with ) {
-			$html .= '<div class="prb-text">' . self::verses( $text, true, $links ) . '</div>';
+			$html .= '<div class="prb-text"' . self::here( $t, $code, $c ) . '>' . self::verses( $text, true, $links, $arts ) . '</div>';
 		} else {
 			$tr_w   = BibleMap::translation( $with );
 			$book_w = isset( $found_w['code'] ) ? BibleMap::book( $with, $found_w['code'] ) : null;
@@ -395,12 +405,12 @@ class BibleRender {
 					? sprintf( __( 'The %2$s has no %1$s. %3$s', 'prayer-rule' ), esc_html( BibleMap::label( $book, $c ) ), esc_html( $tr_w['name'] ), self::link( BiblePages::url( $with, $book_w['code'] ), $book_w['name'] ) )
 					/* translators: 1: book, 2: translation */
 					: sprintf( __( '%1$s is not in the %2$s.', 'prayer-rule' ), esc_html( $book['name'] ), esc_html( $tr_w['name'] ) );
-				$html .= '<div class="prb-cols"><div class="prb-col">' . self::verses( $text, true, $links ) . '</div><div class="prb-col"><p class="prb-note">' . $why . '</p></div></div>';
+				$html .= '<div class="prb-cols"' . self::here( $t, $code, $c ) . '><div class="prb-col">' . self::verses( $text, true, $links, $arts ) . '</div><div class="prb-col"><p class="prb-note">' . $why . '</p></div></div>';
 			} elseif ( BibleMap::aligned( $t, $code, $c, $text['verses'], $with, $found_w['code'], $found_w['c'], $text_w['verses'] ) ) {
-				$html .= self::rows( $text, $text_w, $links, $links_w );
+				$html .= '<div' . self::here( $t, $code, $c ) . '>' . self::rows( $text, $text_w, $links, $links_w, $arts ) . '</div>';
 			} else {
 				$html .= '<p class="prb-note">' . esc_html__( 'The two number the verses differently here, so each runs on by itself.', 'prayer-rule' ) . '</p>';
-				$html .= '<div class="prb-cols"><div class="prb-col">' . self::verses( $text, true, $links ) . '</div><div class="prb-col"><span class="prb-col-head">' . $head_b . '</span>' . self::verses( $text_w, false, $links_w ) . '</div></div>';
+				$html .= '<div class="prb-cols"' . self::here( $t, $code, $c ) . '><div class="prb-col">' . self::verses( $text, true, $links, $arts ) . '</div><div class="prb-col"><span class="prb-col-head">' . $head_b . '</span>' . self::verses( $text_w, false, $links_w ) . '</div></div>';
 			}
 		}
 
@@ -425,6 +435,10 @@ class BibleRender {
 			$all   = count( $items ) > 1 ? '<p class="prb-all">' . self::link( $info['url'], __( 'All of them on one page', 'prayer-rule' ) ) . '</p>' : '';
 			/* translators: %s: e.g. Psalm 50 */
 			$html .= '<section class="prb-comm"><h2>' . esc_html( sprintf( __( 'Commentary on %s', 'prayer-rule' ), $info['label'] ) ) . '</h2><ul>' . implode( '', $items ) . '</ul>' . $all . '</section>';
+		}
+		if ( ! empty( $on[''] ) ) {
+			/* translators: %s: e.g. Matthew 5 */
+			$html .= '<section class="prb-comm prb-arts"><h2>' . esc_html( sprintf( __( 'On the whole of %s', 'prayer-rule' ), BibleMap::label( $book, $c ) ) ) . '</h2>' . Articles::html( $on[''] ) . '</section>';
 		}
 		return $html . self::notice( array_filter( array( $t, $with ) ) );
 	}
@@ -598,6 +612,20 @@ class BibleRender {
 .pr-bible .prb-swap{margin-left:.4em;font-weight:normal;color:inherit;opacity:.7}
 .pr-bible .prb-col-head{display:none;font-weight:600;color:var(--prb-red);margin:0 0 .5em}
 .pr-bible .prb-nav{display:flex;justify-content:space-between;gap:1em;margin:2em 0 1em;padding-top:.8em;border-top:1px solid var(--prb-line)}
+.pr-bible .prb-art{display:inline-block;min-width:1.5em;margin-left:.25em;padding:0 .35em;border:1px solid var(--prb-line);border-radius:1em;background:none;box-shadow:none;color:var(--prb-red);font:inherit;font-size:.68em;line-height:1.5;text-align:center;vertical-align:.25em;min-height:0;width:auto}
+.pr-bible button.prb-art{cursor:pointer;position:relative}
+.pr-bible button.prb-art::after{content:"";position:absolute;inset:-.6em -.4em}
+.pr-bible button.prb-art:hover,.pr-bible button.prb-art[aria-expanded=true]{background:var(--prb-red);border-color:var(--prb-red);color:#fff}
+.pr-bible .prb-art-key{font-size:.85em;opacity:.85;margin:0 0 1em}
+.pr-bible .prb-arts h3{font-size:.95em;font-weight:600;margin:.9em 0 .3em}
+.pr-bible .prb-arts h3:first-child{margin-top:0}
+.pr-bible .prb-comm.prb-arts ul{list-style:none;padding:0}
+.pr-bible .prb-comm.prb-arts li{margin:0 0 .9em}
+.pr-bible .prb-arts p{margin:0}
+.pr-bible .prb-art-work{font-weight:600}
+.pr-bible .prb-art-panel{margin:.4em 0 1.2em;font-size:.92em}
+.pr-bible .prb-art-all,.pr-bible .prb-art-close{background:none;border:0;box-shadow:none;padding:.2em 0;color:var(--prb-red);font:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:0;width:auto}
+.pr-bible .prb-art-close{float:right;margin-left:1em}
 .pr-bible .prb-comm{margin:1.6em 0;padding:.8em 1em;border:1px solid var(--prb-line);border-radius:8px}
 .pr-bible .prb-comm h2{font-size:1em;font-weight:600;color:var(--prb-red);margin:0 0 .4em}
 .pr-bible .prb-comm ul{margin:0;padding-left:1.2em}

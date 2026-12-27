@@ -377,6 +377,15 @@ class BiblePages {
 				'permission_callback' => '__return_true',
 			)
 		);
+		register_rest_route(
+			'prayer-rule/v1',
+			'/bible/articles',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( Articles::class, 'rest' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	/** A Bible address as the reader's toolbar and content, so the script can swap them in place. */
@@ -472,9 +481,13 @@ class BiblePages {
 	}
 
 	public static function assets() {
-		if ( ! self::is_ours() ) {
-			return;
+		if ( self::is_ours() ) {
+			self::load();
 		}
+	}
+
+	/** The reader's script and style. $embed: on another page (see embed). */
+	private static function load( $embed = false ) {
 		wp_register_style( 'prayer-rule-bible', false, array(), PRAYER_RULE_VERSION );
 		wp_enqueue_style( 'prayer-rule-bible' );
 		wp_add_inline_style( 'prayer-rule-bible', BibleRender::css() );
@@ -488,6 +501,7 @@ class BiblePages {
 				'nonce' => wp_create_nonce( 'wp_rest' ),
 				'base'  => wp_parse_url( self::url(), PHP_URL_PATH ),
 				'home'  => self::url(),
+				'embed' => $embed,
 			)
 		);
 	}
@@ -496,13 +510,26 @@ class BiblePages {
 		if ( ! self::is_ours() ) {
 			return '';                 // only on the Bible page itself
 		}
+		return self::reader( self::view() );
+	}
+
+	/**
+	 * The reader for another plugin's page (Homepage Bar): opens where the reader last was, and
+	 * leaves that page's address, title and Back button alone.
+	 */
+	public static function embed() {
+		self::load( true );
+		return self::reader( self::view_for( '', '', '' ) );
+	}
+
+	private static function reader( array $v ) {
 		if ( ! Access::can_read() ) {                 // Prayer Rule → Settings → Who may read
 			if ( is_user_logged_in() ) {
 				return '<div class="pr-bible"><p>' . esc_html__( 'The Bible here is for members.', 'prayer-rule' ) . '</p></div>';
 			}
-			$login = '<a href="' . esc_url( wp_login_url( self::view()['url'] ?? self::url() ) ) . '">' . esc_html__( 'Log in', 'prayer-rule' ) . '</a>';
+			$login = '<a href="' . esc_url( wp_login_url( $v['url'] ?? self::url() ) ) . '">' . esc_html__( 'Log in', 'prayer-rule' ) . '</a>';
 			return '<div class="pr-bible"><p>' . esc_html__( 'Please log in to read the Bible here.', 'prayer-rule' ) . ' ' . $login . '</p></div>';
 		}
-		return BibleRender::view( self::view() );
+		return BibleRender::view( $v );
 	}
 }

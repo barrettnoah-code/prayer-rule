@@ -3,7 +3,8 @@
    route bible/view and swapped in (toolbar and content), with the address and the browser's
    Back button kept right. The picker opens a book's chapter numbers in place, "Go to" reads a
    typed reference (bible/goto) and goes to the verse, ← and → turn the chapter, and /bible/
-   reopens where the reader last was. Without this script every control is a plain link. */
+   reopens where the reader last was. Without this script every control is a plain link.
+   On another plugin's page (cfg.embed) the address, the title and the Back button are left alone. */
 ( function () {
 	'use strict';
 	var cfg = window.prbBible;
@@ -123,10 +124,11 @@
 			content.innerHTML = d.content;
 			root.classList.toggle( 'is-two', !! d.two );
 			if ( d.landing ) root.setAttribute( 'data-prb-landing', '' ); else root.removeAttribute( 'data-prb-landing' );
-			document.title = d.doc_title;
+			if ( ! cfg.embed ) document.title = d.doc_title;
 			var addr = u.origin + u.pathname + u.search;                   // as asked: keeps ?with= and ?numbering=
 			var shown = addr + ( verse ? '#v' + verse[ 0 ] + ( verse[ 1 ] ? '-' + verse[ 1 ] : '' ) : '' );
-			if ( opts.replace ) history.replaceState( { prb: 1 }, '', shown );
+			if ( cfg.embed ) { /* the address is the other page's */ }
+			else if ( opts.replace ) history.replaceState( { prb: 1 }, '', shown );
 			else if ( opts.push !== false ) history.pushState( { prb: 1 }, '', shown );
 			if ( d.type === 'chapter' && ! d.landing ) store( LAST, addr );
 			var el = verse && highlight( verse[ 0 ], verse[ 1 ] );
@@ -274,6 +276,47 @@
 
 	/* ── clicks ───────────────────────────────────────────────────────────── */
 
+	/* ── the site's articles and canons on a verse (class-articles.php) ───── */
+
+	function closeArticles( panel ) {
+		var b = content.querySelector( 'button.prb-art[aria-expanded="true"]' );
+		if ( b ) b.setAttribute( 'aria-expanded', 'false' );
+		panel = panel || content.querySelector( '.prb-art-panel' );
+		if ( panel ) panel.remove();
+		return b;
+	}
+
+	function openArticles( button ) {
+		var was = button.getAttribute( 'aria-expanded' ) === 'true';
+		closeArticles();
+		if ( was ) return;
+		button.setAttribute( 'aria-expanded', 'true' );
+		var at = button.closest( '[data-prb-at]' );
+		var panel = document.createElement( 'section' );
+		panel.className = 'prb-comm prb-arts prb-art-panel';
+		panel.setAttribute( 'aria-label', button.getAttribute( 'aria-label' ) );
+		panel.textContent = '…';
+		( button.closest( '.prb-row' ) || button.closest( '.prb-v' ) ).after( panel );
+		api( 'articles?' + at.dataset.prbAt + '&v=' + encodeURIComponent( button.dataset.verse ) ).then( function ( d ) {
+			panel.innerHTML = '<button type="button" class="prb-art-close">Close</button>' + d.html;
+		} ).catch( function () {
+			panel.innerHTML = '<button type="button" class="prb-art-close">Close</button><p>These could not be opened. Try again.</p>';
+		} );
+	}
+
+	content.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest( 'button' );
+		if ( ! b ) return;
+		if ( b.classList.contains( 'prb-art' ) ) openArticles( b );
+		else if ( b.classList.contains( 'prb-art-close' ) ) {
+			var from = closeArticles( b.parentNode );
+			if ( from ) from.focus();
+		} else if ( b.classList.contains( 'prb-art-all' ) ) {
+			b.previousElementSibling.querySelectorAll( 'li[hidden]' ).forEach( function ( li ) { li.hidden = false; } );
+			b.remove();
+		}
+	} );
+
 	root.addEventListener( 'click', function ( e ) {
 		if ( e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) return;
 		var a = e.target.closest( 'a' );
@@ -284,10 +327,15 @@
 		load( a.href, { focus: !! a.closest( '.prb-menu' ) } );
 	} );
 
+	/** On another page the keys are the reader's only while it is shown and nothing outside it has the focus. */
+	function keysOurs( e ) {
+		return ! cfg.embed || root.offsetParent !== null && ( e.target === document.body || root.contains( e.target ) );
+	}
+
 	/* ← and → turn the chapter (not while typing or with a menu open). */
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ) return;
-		if ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' ) return;
+		if ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' || ! keysOurs( e ) ) return;
 		var t = e.target;
 		if ( t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test( t.tagName ) ) ) return;
 		if ( root.querySelector( 'details.prb-menu[open]' ) || document.querySelector( 'dialog[open]' ) ) return;
@@ -295,7 +343,7 @@
 		if ( a ) { e.preventDefault(); load( a.href ); }
 	} );
 
-	window.addEventListener( 'popstate', function () {
+	if ( ! cfg.embed ) window.addEventListener( 'popstate', function () {
 		load( location.href, { push: false, scroll: ! verseFromHash( location.hash ) } );
 	} );
 
@@ -359,7 +407,7 @@
 
 	/* "/" puts the cursor in Go to, as on many reading sites. */
 	document.addEventListener( 'keydown', function ( e ) {
-		if ( e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey ) return;
+		if ( e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || ! keysOurs( e ) ) return;
 		var t = e.target;
 		if ( t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test( t.tagName ) ) ) return;
 		var input = bar.querySelector( '[name="go"]' );
@@ -368,14 +416,14 @@
 
 	/* ── on arrival ───────────────────────────────────────────────────────── */
 
-	history.replaceState( { prb: 1 }, '', location.href );
-	var v = verseFromHash( location.hash );
+	if ( ! cfg.embed ) history.replaceState( { prb: 1 }, '', location.href );
+	var v = ! cfg.embed && verseFromHash( location.hash );
 	if ( v ) {
 		var el = highlight( v[ 0 ], v[ 1 ] );
 		if ( el ) setTimeout( function () { holdBar(); el.scrollIntoView( { block: 'start' } ); }, 0 );
 	}
 	var last = stored( LAST );
-	if ( root.hasAttribute( 'data-prb-landing' ) && ! location.search && ! location.hash && last && last.indexOf( cfg.home ) === 0 ) {
+	if ( root.hasAttribute( 'data-prb-landing' ) && ( cfg.embed || ! location.search && ! location.hash ) && last && last.indexOf( cfg.home ) === 0 ) {
 		load( last, { replace: true, scroll: false } );          // /bible/ reopens where the reader was
 	} else if ( ! root.hasAttribute( 'data-prb-landing' ) && content.querySelector( '.prb-text, .prb-rows, .prb-cols' ) ) {
 		store( LAST, location.origin + location.pathname + location.search );

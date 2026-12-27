@@ -1311,6 +1311,19 @@
 	}
 	function partDone(sec) { return out.querySelector('.pr-reading-part[data-sec="' + sec + '"] .pr-done'); }
 
+	/**
+	 * Today's commandment (the Commandments plugin), above the reading of the present day only.
+	 * It is never shown in the services. Whether it was studied is that plugin's record, kept
+	 * apart from the encrypted one here. A promise of the block, or of null.
+	 */
+	function commandment(day) {
+		if (day !== defaultDay() || typeof window.cmdmToday !== 'function') { return Promise.resolve(null); }
+		var block = window.cmdmToday({ words: 'pr-commandment-words', note: 'pr-note', button: 'pr-primary', link: 'pr-link' }).then(function (b) {
+			return b && el('div', { class: 'pr-commandment' }, [el('h3', { class: 'pr-reading-section', text: 'A commandment for today' }), b]);
+		}).catch(function () { return null; });
+		return Promise.race([block, new Promise(function (ok) { setTimeout(ok, 3000, null); })]);      // the reading does not wait long for it
+	}
+
 	/** keep: { sec, top } to redraw in place, keeping that section's buttons where they were. */
 	function showReading(keep) {
 		var r = R(), mine = ++req, rd = readingOf(r), day = UI.day;
@@ -1324,10 +1337,12 @@
 			out.innerHTML = '';
 			out.appendChild(el('p', { class: 'pr-note', text: 'Loading…' }));
 		}
-		fetchSections(open, r).then(function (data) {
+		Promise.all([fetchSections(open, r), commandment(day)]).then(function (got) {
+			var data = got[0];
 			if (mine !== req) { return; }
 			out.innerHTML = data.day_html;
 			out.appendChild(el('h2', { class: 'pr-service-title', text: 'Scripture' }));
+			if (got[1]) { out.appendChild(got[1]); }
 			if (!items.length) {
 				out.appendChild(el('p', { class: 'pr-reading-none' }, ['No Scripture reading is set. ', el('button', { type: 'button', class: 'pr-primary', text: 'Set it in Scripture reading', on: { click: function () { openPanel(readingPanel); } } })]));
 				return;

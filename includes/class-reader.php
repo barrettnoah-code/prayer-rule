@@ -91,6 +91,10 @@ class Reader {
 		wp_enqueue_style( 'prayer-rule-reader' );
 		wp_add_inline_style( 'prayer-rule-reader', Render::css() . self::css() );
 		Commentary::enqueue();
+		// Today's commandment, in the Scripture reading only (the Commandments plugin, 0.2.1).
+		if ( function_exists( 'cmdm_today_enqueue' ) ) {
+			cmdm_today_enqueue();
+		}
 		return '<div class="prayer-rule-reader" id="prayer-rule-reader"><noscript>' . esc_html__( 'The prayer rule needs JavaScript.', 'prayer-rule' ) . '</noscript></div>';
 	}
 
@@ -158,6 +162,9 @@ html.pr-modal-open{overflow:hidden}
 .prayer-rule-reader .pr-reading-how{text-align:center;font-size:.9em;opacity:.7;margin:-.1em 0 1.4em}
 .prayer-rule-reader .pr-reading-part .pr-done{margin-top:1.4em}
 .prayer-rule-reader .pr-reading-none{text-align:center}
+.prayer-rule-reader .pr-commandment{margin:0 0 2.2em;text-align:center}
+.prayer-rule-reader .pr-commandment .pr-reading-section{margin-top:1em}
+.prayer-rule-reader .pr-commandment-words{font-size:1.25em;line-height:1.4;max-width:32em;margin:.2em auto .4em;color:#921a0a}
 .prayer-rule-reader .pr-reading-later{margin:2.4em 0 1em}
 .prayer-rule-reader .pr-reading-later-head{text-align:center;font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:#921a0a;margin:0 0 .6em}
 .prayer-rule-reader .pr-later-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1em;border:1px dashed var(--pr-line);border-radius:8px;padding:.75em 1em;margin:.6em 0}
