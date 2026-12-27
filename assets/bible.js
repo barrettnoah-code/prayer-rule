@@ -13,6 +13,7 @@
 	var bar = root.querySelector( '.prb-bar' );
 	var content = root.querySelector( '.prb-content' );
 	var LAST = 'prbBibleLast';
+	var progress = window.prbProgress || { draw: function () {} };   // what has been read (bible-progress.js)
 	var busy = null;
 
 	/* The toolbar's height, so a verse scrolled to is not hidden under it. */
@@ -122,6 +123,8 @@
 			bar.innerHTML = d.toolbar;
 			barHeight();
 			content.innerHTML = d.content;
+			progress.draw( root );
+			addRemove( content );
 			root.classList.toggle( 'is-two', !! d.two );
 			if ( d.landing ) root.setAttribute( 'data-prb-landing', '' ); else root.removeAttribute( 'data-prb-landing' );
 			if ( ! cfg.embed ) document.title = d.doc_title;
@@ -257,6 +260,7 @@
 		box.appendChild( head );
 		var ul = document.createElement( 'ul' );
 		ul.className = 'prb-pick-nums';
+		ul.dataset.prbNums = a.dataset.code;
 		list.forEach( function ( n ) {
 			var li = document.createElement( 'li' );
 			var link = document.createElement( 'a' );
@@ -267,6 +271,7 @@
 			ul.appendChild( li );
 		} );
 		box.appendChild( ul );
+		progress.draw( root );
 		picker.querySelector( '.prb-pick-books' ).hidden = true;
 		box.hidden = false;
 		box.closest( '.prb-panel' ).scrollTop = 0;
@@ -283,7 +288,62 @@
 		if ( b ) b.setAttribute( 'aria-expanded', 'false' );
 		panel = panel || content.querySelector( '.prb-art-panel' );
 		if ( panel ) panel.remove();
+		if ( b && b.textContent === '0' ) { b.remove(); return null; }      // its last passage was removed
 		return b;
+	}
+
+	/* For editors (cfg.off): "Remove" under each passage, and "Undo" in its place. The passage leaves the
+	   reader under every verse it speaks of; the numbers of the other verses follow at the next opening. */
+	function addRemove( box ) {
+		if ( ! cfg.off || ! box ) return;
+		box.querySelectorAll( 'li[data-passage]' ).forEach( function ( li ) {
+			if ( li.querySelector( '.prb-art-off' ) ) return;
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'prb-art-off';
+			b.textContent = 'Remove from the reader';
+			li.append( b );
+		} );
+	}
+
+	function setPassage( li, off ) {
+		var b = li.querySelector( off ? '.prb-art-off' : '.prb-art-gone button' );
+		var panel = li.closest( '.prb-art-panel' );
+		b.disabled = true;
+		fetch( cfg.off + li.dataset.passage, {
+			method: 'POST', credentials: 'same-origin',
+			headers: { 'X-WP-Nonce': cfg.nonce, 'Content-Type': 'application/json' },
+			body: JSON.stringify( { 'do': off ? 'remove' : 'back' } )
+		} ).then( function ( r ) {
+			return r.json().then( function ( d ) { if ( ! r.ok ) throw new Error( d.message ); } );
+		} ).then( function () {
+			b.disabled = false;
+			li.classList.toggle( 'is-off', off );
+			var gone = li.querySelector( '.prb-art-gone' );
+			if ( gone ) gone.remove();
+			if ( off ) {
+				gone = document.createElement( 'p' );
+				gone.className = 'prb-art-gone';
+				gone.innerHTML = 'Removed from the reader. <button type="button" class="prb-art-off">Undo</button>';
+				li.append( gone );
+				gone.querySelector( 'button' ).focus();
+			} else {
+				li.querySelector( '.prb-art-off' ).focus();
+			}
+			recount( panel );
+		} ).catch( function ( e ) {
+			b.disabled = false;
+			b.textContent = ( e.message || 'That was not saved.' ) + ' Try again';
+		} );
+	}
+
+	/** The number after the verse, once a passage was removed or put back. */
+	function recount( panel ) {
+		var b = panel && content.querySelector( 'button.prb-art[aria-expanded="true"]' );
+		if ( ! b ) return;
+		api( 'articles?' + b.closest( '[data-prb-at]' ).dataset.prbAt + '&v=' + encodeURIComponent( b.dataset.verse ) ).then( function ( d ) {
+			b.textContent = d.n;
+		} ).catch( function () {} );
 	}
 
 	function openArticles( button ) {
@@ -299,6 +359,7 @@
 		( button.closest( '.prb-row' ) || button.closest( '.prb-v' ) ).after( panel );
 		api( 'articles?' + at.dataset.prbAt + '&v=' + encodeURIComponent( button.dataset.verse ) ).then( function ( d ) {
 			panel.innerHTML = '<button type="button" class="prb-art-close">Close</button>' + d.html;
+			addRemove( panel );
 		} ).catch( function () {
 			panel.innerHTML = '<button type="button" class="prb-art-close">Close</button><p>These could not be opened. Try again.</p>';
 		} );
@@ -308,6 +369,7 @@
 		var b = e.target.closest( 'button' );
 		if ( ! b ) return;
 		if ( b.classList.contains( 'prb-art' ) ) openArticles( b );
+		else if ( b.classList.contains( 'prb-art-off' ) ) setPassage( b.closest( 'li' ), ! b.closest( '.prb-art-gone' ) );
 		else if ( b.classList.contains( 'prb-art-close' ) ) {
 			var from = closeArticles( b.parentNode );
 			if ( from ) from.focus();
@@ -416,6 +478,8 @@
 
 	/* ── on arrival ───────────────────────────────────────────────────────── */
 
+	progress.draw( root );
+	addRemove( content );
 	if ( ! cfg.embed ) history.replaceState( { prb: 1 }, '', location.href );
 	var v = ! cfg.embed && verseFromHash( location.hash );
 	if ( v ) {

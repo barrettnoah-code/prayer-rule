@@ -216,6 +216,10 @@ once) stands under the chapter. includes/class-articles.php asks Scripture Index
 Run it again if those files change. Never in the services or the Scripture reading. Without Scripture
 Index nothing is shown.
 
+Editors have "Remove from the reader" under each passage, with Undo (1.9.0, with Scripture Index 0.3.0, which keeps
+what was removed: includes/class-off.php there). It leaves the reader under every verse it speaks of. What
+was removed from all commandments in the Commandments plugin is left out too. Visitors see no such buttons.
+
 ## The Bible pages (1.3.0; Psalms in the Greek numbering from 1.3.1; the reader from 1.4.0)
 
 The four Bibles, to read on the site, on one page "Bible" holding
@@ -284,6 +288,26 @@ The addresses work even when the site's stored rewrite rules lack them: a reques
 under the page is read on the `request` filter (as Patristic Commentary 0.1.1 does).
 Files: includes/class-bible-map.php (addresses, matching places), class-bible-pages.php
 (routing, titles), class-bible-render.php (HTML and CSS).
+
+### What has been read (1.8.0)
+
+Under each chapter "Mark as read" marks it; opening a chapter never does. The book menu and the list
+of books show how much of the whole, of each part and of each book has been read (✓: all of it), and
+the chapter numbers read are tinted. A book's page can mark the whole book at once. "Start again",
+beside the whole count and under the last chapter read, clears everything after asking.
+
+A member's marks are kept with the account (user meta `prayer_rule_bible_read`), not encrypted and
+shown on no admin screen; they are in Tools → Export / Erase Personal Data. A visitor's are kept in the
+browser and added to the account at the first visit after logging in. They are apart from the
+encrypted record of the daily Scripture reading, which does not mark chapters here.
+
+What is kept is the text's place in the King James, with the Psalms as in the Greek, so a chapter read
+in one Bible is read in the others however they number it (BibleProgress::places; Brenton's
+Jeremiah and Proverbs in the Greek order included). A chapter that holds two places counts when both
+are read: the Douay-Rheims' Daniel 3 needs the KJV's Daniel 3 and the Song of the Three. The whole is
+counted for the Bible being read; the KJV's Apocrypha is counted apart and is not needed for it.
+Files: includes/class-bible-progress.php, assets/bible-progress.js. The page's HTML is the same for
+every reader, so a page cache does no harm.
 
 ## In the admin (Prayer Rule menu)
 

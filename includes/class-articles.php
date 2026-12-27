@@ -33,6 +33,11 @@ class Articles {
 		return function_exists( 'scrx_chapter' );
 	}
 
+	/** The address at which an editor removes a passage (Scripture Index 0.3.0), or '' for everyone else. */
+	public static function remove_url() {
+		return function_exists( 'scrx_may_remove' ) && scrx_may_remove() ? esc_url_raw( rest_url( 'scrx/v1/passage/' ) ) : '';
+	}
+
 	/** Where the verses of a chapter as shown are in the King James: label => list of array( code, chapter, verse ). */
 	private static function where( $t, $code, $c, array $verses ) {
 		$labels = array_map( 'strval', array_column( $verses, 0 ) );
@@ -171,7 +176,7 @@ class Articles {
 		foreach ( self::works( $rows ) as $type => $list ) {
 			$html .= '<h3>' . esc_html( self::GROUPS[ $type ] ) . '</h3><ul>';
 			foreach ( $list as $i => $r ) {
-				$html .= '<li' . ( $i >= self::OPEN ? ' hidden' : '' ) . '><p class="prb-art-work">' . ( '' !== $r['author'] ? esc_html( $r['author'] ) . ', ' : '' )
+				$html .= '<li data-passage="' . (int) $r['id'] . '"' . ( $i >= self::OPEN ? ' hidden' : '' ) . '><p class="prb-art-work">' . ( '' !== $r['author'] ? esc_html( $r['author'] ) . ', ' : '' )
 					. '<a href="' . self::link( $r ) . '">' . esc_html( $r['title'] ) . '</a>' . ( '' !== $r['where'] ? ', ' . esc_html( $r['where'] ) : '' ) . '</p>'
 					. ( '' !== $r['words'] ? '<p class="prb-art-words">' . nl2br( esc_html( $r['words'] ) ) . '</p>' : '' ) . '</li>';
 			}
@@ -196,6 +201,15 @@ class Articles {
 		$text = BibleMap::has_chapter( $t, $code, $c ) ? BibleMap::text( $t, $code, $c ) : null;
 		$on   = $text ? self::on( $t, $code, $c, $text['verses'] ) : array();
 		$v    = (string) $req['v'];
-		return array( 'html' => '' !== $v && isset( $on[ $v ] ) ? self::html( $on[ $v ] ) : '' );
+		$out  = rest_ensure_response(
+			array(
+				'html' => '' !== $v && isset( $on[ $v ] ) ? self::html( $on[ $v ] ) : '',
+				'n'    => self::counts( $on )[ $v ] ?? 0,
+			)
+		);
+		if ( '' !== self::remove_url() ) {
+			$out->header( 'Cache-Control', 'no-store' );
+		}
+		return $out;
 	}
 }

@@ -9,6 +9,9 @@
  * public keys are kept too: they are only ciphertext, and deleting them
  * would destroy members' records with no way back. To remove them as well,
  * drop those tables by hand.
+ *
+ * The Bible chapters each member has marked as read are kept also (user meta
+ * prayer_rule_bible_read), so that reinstalling loses nothing.
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

@@ -181,9 +181,9 @@ class BibleRender {
 	 * link opens the book's page.
 	 */
 	private static function picker( $t, $with, $code ) {
-		$html = '<div class="prb-pick-books">';
-		foreach ( self::sections( $t ) as $s ) {
-			$html .= '<p class="prb-pick-head">' . esc_html( $s[0] ) . '</p><ul class="prb-pick-list">';
+		$html = '<div class="prb-pick-books" data-prb-key="' . esc_attr( BibleProgress::key( $t ) ) . '"><p class="prb-progress" data-prb-whole></p>';
+		foreach ( self::sections( $t ) as $part => $s ) {
+			$html .= '<p class="prb-pick-head">' . esc_html( $s[0] ) . ' <span class="prb-part" data-prb-tally="' . esc_attr( $part ) . '"></span></p><ul class="prb-pick-list" data-prb-part="' . esc_attr( $part ) . '">';
 			foreach ( $s[1] as $b ) {
 				$chs   = BibleMap::chapters( $t, $b );
 				$list  = range( $chs[0], $chs[0] + count( $chs ) - 1 ) === $chs ? array( 'data-first' => $chs[0], 'data-n' => count( $chs ) ) : array( 'data-list' => implode( ',', $chs ) );
@@ -192,7 +192,7 @@ class BibleRender {
 					$attrs .= ' ' . $k . '="' . esc_attr( $val ) . '"';
 				}
 				$html .= '<li><a class="prb-pick-book' . ( $b['code'] === $code ? ' is-current' : '' ) . '" href="' . esc_url( BiblePages::url( $t, $b['code'] ) ) . '"'
-					. ' data-name="' . esc_attr( $b['name'] ) . '" data-pattern="' . esc_url( BiblePages::url( $t, $b['code'], 99999, $with ) ) . '"' . $attrs . '>' . esc_html( $b['name'] ) . '</a></li>';
+					. ' data-code="' . esc_attr( $b['code'] ) . '" data-name="' . esc_attr( $b['name'] ) . '" data-pattern="' . esc_url( BiblePages::url( $t, $b['code'], 99999, $with ) ) . '"' . $attrs . '>' . esc_html( $b['name'] ) . '</a></li>';
 			}
 			$html .= '</ul>';
 		}
@@ -234,7 +234,7 @@ class BibleRender {
 		}
 		$body = '<p class="prb-chap-head"><span class="prb-pick-name">' . esc_html( $book['name'] ) . '</span>'
 			. ( $marks ? ' <span class="prb-key"><span class="prb-dot"></span> ' . esc_html__( 'with commentary', 'prayer-rule' ) . '</span>' : '' ) . '</p>'
-			. '<ul class="prb-pick-nums prb-chap-nums">' . $list . '</ul>';
+			. '<ul class="prb-pick-nums prb-chap-nums" data-prb-nums="' . esc_attr( $book['code'] ) . '">' . $list . '</ul>';
 		$summary = $c ? '<span class="prb-menu-key">' . esc_html( $psa ? __( 'Ps', 'prayer-rule' ) : __( 'Ch', 'prayer-rule' ) ) . '</span> ' . $c : esc_html( $word );
 		return self::menu( 'prb-chapter', $summary, $psa ? __( 'Choose a psalm', 'prayer-rule' ) : __( 'Choose a chapter', 'prayer-rule' ), $body );
 	}
@@ -243,13 +243,13 @@ class BibleRender {
 
 	private static function translation( $t ) {
 		$tr   = BibleMap::translation( $t );
-		$html = '<header class="prb-headline"><h2 class="prb-heading">' . esc_html( $tr['name'] ) . '</h2></header>';
-		foreach ( self::sections( $t ) as $s ) {
-			$html .= '<h3 class="prb-testament">' . esc_html( $s[0] ) . '</h3><ul class="prb-books">';
+		$html = '<header class="prb-headline"><h2 class="prb-heading">' . esc_html( $tr['name'] ) . '</h2></header><p class="prb-progress" data-prb-whole></p>';
+		foreach ( self::sections( $t ) as $part => $s ) {
+			$html .= '<h3 class="prb-testament">' . esc_html( $s[0] ) . ' <span class="prb-part" data-prb-tally="' . esc_attr( $part ) . '"></span></h3><ul class="prb-books">';
 			foreach ( $s[1] as $b ) {
 				$chs   = BibleMap::chapters( $t, $b );
 				$one   = 1 === count( $chs );   // a book of one chapter opens at its text
-				$html .= '<li>' . self::link( $one ? BiblePages::url( $t, $b['code'], $chs[0] ) : BiblePages::url( $t, $b['code'] ), $b['name'] ) . '</li>';
+				$html .= '<li><a data-code="' . esc_attr( $b['code'] ) . '" href="' . esc_url( $one ? BiblePages::url( $t, $b['code'], $chs[0] ) : BiblePages::url( $t, $b['code'] ) ) . '">' . esc_html( $b['name'] ) . '</a></li>';
 			}
 			$html .= '</ul>';
 		}
@@ -262,7 +262,8 @@ class BibleRender {
 		$marks = Commentary::chapters_with( $t, $book );
 		$html  = '<header class="prb-headline"><h2 class="prb-heading">' . esc_html( $book['name'] ) . '</h2><p class="prb-sub">' . esc_html( BibleMap::translation( $t )['name'] ) . '</p></header>';
 		$html .= self::numbering_note( $t, '', $book['code'], 0 );
-		$html .= '<ul class="prb-chapters' . ( 'PSA' === $book['code'] ? ' is-psalms' : '' ) . '">';
+		$html .= '<p class="prb-progress" data-prb-book="' . esc_attr( $book['code'] ) . '"></p>';
+		$html .= '<ul class="prb-chapters' . ( 'PSA' === $book['code'] ? ' is-psalms' : '' ) . '" data-prb-nums="' . esc_attr( $book['code'] ) . '">';
 		foreach ( BibleMap::chapters( $t, $book ) as $n ) {
 			$has   = isset( $marks[ (int) $n ] );
 			$html .= '<li><a href="' . esc_url( BiblePages::url( $t, $book['code'], (int) $n ) ) . '"' . ( $has ? ' class="has-comm" title="' . esc_attr__( 'With commentary', 'prayer-rule' ) . '"' : '' ) . '>' . (int) $n . '</a></li>';
@@ -412,6 +413,10 @@ class BibleRender {
 				$html .= '<p class="prb-note">' . esc_html__( 'The two number the verses differently here, so each runs on by itself.', 'prayer-rule' ) . '</p>';
 				$html .= '<div class="prb-cols"' . self::here( $t, $code, $c ) . '><div class="prb-col">' . self::verses( $text, true, $links, $arts ) . '</div><div class="prb-col"><span class="prb-col-head">' . $head_b . '</span>' . self::verses( $text_w, false, $links_w ) . '</div></div>';
 			}
+		}
+
+		if ( $text ) {
+			$html .= '<div class="prb-done" data-prb-mark="' . esc_attr( $code . ' ' . (int) $c ) . '"></div>';   // assets/bible-progress.js
 		}
 
 		// Before and after, in this translation's order.
@@ -626,6 +631,9 @@ class BibleRender {
 .pr-bible .prb-art-panel{margin:.4em 0 1.2em;font-size:.92em}
 .pr-bible .prb-art-all,.pr-bible .prb-art-close{background:none;border:0;box-shadow:none;padding:.2em 0;color:var(--prb-red);font:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:0;width:auto}
 .pr-bible .prb-art-close{float:right;margin-left:1em}
+.pr-bible .prb-art-off{background:none;border:0;box-shadow:none;padding:.2em 0;color:inherit;opacity:.75;font:inherit;font-size:.85em;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:0;width:auto}
+.pr-bible .prb-art-off:hover,.pr-bible .prb-art-off:focus-visible{opacity:1;color:var(--prb-red)}
+.pr-bible li.is-off>:not(.prb-art-gone){display:none}
 .pr-bible .prb-comm{margin:1.6em 0;padding:.8em 1em;border:1px solid var(--prb-line);border-radius:8px}
 .pr-bible .prb-comm h2{font-size:1em;font-weight:600;color:var(--prb-red);margin:0 0 .4em}
 .pr-bible .prb-comm ul{margin:0;padding-left:1.2em}
@@ -633,6 +641,22 @@ class BibleRender {
 .pr-bible .prb-comm a,.pr-bible .prb-note a{text-decoration:underline;text-underline-offset:.2em}
 .pr-bible .prb-work{font-style:italic}
 .pr-bible .prb-all{margin:.5em 0 0;font-size:.9em}
+.pr-bible .prb-progress{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35em 1em;margin:0 0 1.1em;font-size:.9em;line-height:1.5}
+.pr-bible .prb-progress:empty,.pr-bible .prb-done:empty{display:none}
+.pr-bible .prb-meter{flex:1 0 100%;height:5px;border-radius:3px;background:var(--prb-line);overflow:hidden}
+.pr-bible .prb-meter span{display:block;height:100%;background:var(--prb-red);transition:width .3s}
+.pr-bible .prb-link{background:none!important;border:0!important;box-shadow:none!important;padding:.15em 0!important;color:var(--prb-red)!important;font:inherit;letter-spacing:normal;text-transform:none;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:0;width:auto}
+.pr-bible .prb-part{margin-left:.4em;font-size:.9em;letter-spacing:.02em;opacity:.75}
+.pr-bible .prb-part:empty{display:none}
+.pr-bible .prb-count{font-size:.78em;font-weight:400;color:var(--prb-red);white-space:nowrap}
+.pr-bible a.is-read .prb-count{font-size:.9em}
+.pr-bible .prb-pick-nums a.is-read:not(.is-current),.pr-bible .prb-chapters a.is-read{background:rgba(146,26,10,.13);border-color:rgba(146,26,10,.4);color:var(--prb-red)}
+.pr-bible .prb-done{display:flex;flex-wrap:wrap;align-items:center;gap:.5em 1.1em;margin:2em 0 0}
+.pr-bible .prb-done .prb-progress{flex:1 0 100%;margin:.4em 0 0}
+.pr-bible .prb-mark-btn{padding:.5em 1.2em!important;border:1px solid var(--prb-red)!important;border-radius:8px;background:none!important;box-shadow:none;color:var(--prb-red)!important;font:inherit;letter-spacing:normal;text-transform:none;line-height:1.4;cursor:pointer;min-height:0;width:auto}
+.pr-bible .prb-mark-btn:hover{background:var(--prb-red)!important;color:#fff!important}
+.pr-bible .prb-is-read{color:var(--prb-red);font-weight:600}
+.pr-bible .prb-done .prb-tally{font-size:.9em;opacity:.8}
 .pr-bible .prb-notice{font-size:.78em;opacity:.65;margin:1.6em 0 0;line-height:1.45}
 @media (max-width:600px){
 /* below 600 px the WordPress admin bar scrolls away with the page, so the toolbar goes to the very top */

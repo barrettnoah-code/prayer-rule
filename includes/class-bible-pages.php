@@ -40,6 +40,9 @@ class BiblePages {
 		add_action( 'init', array( __CLASS__, 'init' ) );
 		add_action( 'admin_init', array( __CLASS__, 'page_id' ) );     // makes the page once, after an update too
 		add_action( 'rest_api_init', array( __CLASS__, 'rest_routes' ) );
+		add_action( 'rest_api_init', array( BibleProgress::class, 'rest_routes' ) );
+		add_filter( 'wp_privacy_personal_data_exporters', array( BibleProgress::class, 'exporters' ) );
+		add_filter( 'wp_privacy_personal_data_erasers', array( BibleProgress::class, 'erasers' ) );
 	}
 
 	/** The page that shows the Bible (made if missing, by an administrator). */
@@ -492,9 +495,11 @@ class BiblePages {
 		wp_enqueue_style( 'prayer-rule-bible' );
 		wp_add_inline_style( 'prayer-rule-bible', BibleRender::css() );
 		Commentary::enqueue();                          // the pop-up, on any page the reader may turn to
-		wp_enqueue_script( 'prayer-rule-bible', PRAYER_RULE_URL . 'assets/bible.js', array(), PRAYER_RULE_VERSION, true );
+		$user = get_current_user_id();
+		wp_register_script( 'prayer-rule-bible-progress', PRAYER_RULE_URL . 'assets/bible-progress.js', array(), PRAYER_RULE_VERSION, true );
+		wp_enqueue_script( 'prayer-rule-bible', PRAYER_RULE_URL . 'assets/bible.js', array( 'prayer-rule-bible-progress' ), PRAYER_RULE_VERSION, true );
 		wp_localize_script(
-			'prayer-rule-bible',
+			'prayer-rule-bible-progress',
 			'prbBible',
 			array(
 				'rest'  => esc_url_raw( rest_url( 'prayer-rule/v1/bible/' ) ),
@@ -502,6 +507,26 @@ class BiblePages {
 				'base'  => wp_parse_url( self::url(), PHP_URL_PATH ),
 				'home'  => self::url(),
 				'embed' => $embed,
+				'off'   => Articles::remove_url(),
+				'user'  => $user,
+				'read'  => $user ? BibleProgress::get( $user ) : null,
+				'map'   => BibleProgress::map(),
+				'words' => array(
+					'mark'    => __( 'Mark as read', 'prayer-rule' ),
+					'read'    => __( 'Read', 'prayer-rule' ),
+					'undo'    => __( 'Undo', 'prayer-rule' ),
+					/* translators: 1: chapters read, 2: all chapters */
+					'some'    => __( '%1$s of %2$s chapters read', 'prayer-rule' ),
+					/* translators: 2: all chapters */
+					'all'     => __( 'All %2$s chapters read', 'prayer-rule' ),
+					/* translators: 1: chapters read, 2: all its chapters, 3: book */
+					'inbook'  => __( '%3$s: %1$s of %2$s', 'prayer-rule' ),
+					'book'    => __( 'Mark the whole book as read', 'prayer-rule' ),
+					'restart' => __( 'Start again', 'prayer-rule' ),
+					'sure'    => __( 'Clear every chapter marked as read?', 'prayer-rule' ),
+					'clear'   => __( 'Clear', 'prayer-rule' ),
+					'keep'    => __( 'Keep', 'prayer-rule' ),
+				),
 			)
 		);
 	}
