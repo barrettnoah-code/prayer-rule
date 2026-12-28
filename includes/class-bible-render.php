@@ -378,7 +378,7 @@ class BibleRender {
 		$on     = $text ? Articles::on( $t, $code, $c, $text['verses'] ) : array();
 		$arts   = Articles::counts( $on );
 		if ( $arts ) {
-			$html .= '<p class="prb-key prb-art-key"><span class="prb-art">' . (int) max( $arts ) . '</span> ' . esc_html__( 'articles and canons on the verse', 'prayer-rule' ) . '</p>';
+			$html .= '<p class="prb-key prb-art-key"><span class="prb-art">' . (int) max( $arts ) . '</span> ' . esc_html__( 'articles, canons and entries of the Prolog on the verse', 'prayer-rule' ) . '</p>';
 		}
 		if ( ! $text ) {
 			$html .= '<p>' . esc_html__( 'This chapter is not loaded yet.', 'prayer-rule' ) . '</p>';

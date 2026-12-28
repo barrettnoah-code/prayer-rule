@@ -1,6 +1,6 @@
 <?php
 /**
- * What the site's own articles and canons say on a verse, in the Bible pages: from the
+ * What the site's own articles and canons, and the calendar's Prolog, say on a verse, in the Bible pages: from the
  * Scripture Index plugin (scrx_chapter()), which finds the verses they cite and quote. A verse
  * they speak of has their number after it; it opens them under the verse. Never in the
  * services or the Scripture reading. Without that plugin nothing is shown.
@@ -22,6 +22,7 @@ class Articles {
 		'patristic-work'    => 'From the Fathers',
 		'canon'             => 'From the Canons',
 		'old-believer-work' => 'From Old Believer writers',
+		'scrx_prolog'       => 'From the Prolog',       // the calendar's, each entry under its day (Scripture Index 0.4.0)
 	);
 
 	const LONG = 12;        // more verses than this at once, and it is the chapter that is spoken of
@@ -159,7 +160,7 @@ class Articles {
 			return '';
 		}
 		/* translators: 1: how many, 2: verse number */
-		$say = sprintf( _n( '%1$d article or canon on verse %2$s', '%1$d articles and canons on verse %2$s', $n, 'prayer-rule' ), $n, $label );
+		$say = sprintf( _n( '%1$d work on verse %2$s', '%1$d works on verse %2$s', $n, 'prayer-rule' ), $n, $label );
 		return ' <button type="button" class="prb-art" data-verse="' . esc_attr( $label ) . '" aria-expanded="false" title="' . esc_attr( $say ) . '" aria-label="' . esc_attr( $say ) . '">' . (int) $n . '</button>';
 	}
 

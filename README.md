@@ -216,6 +216,9 @@ once) stands under the chapter. includes/class-articles.php asks Scripture Index
 Run it again if those files change. Never in the services or the Scripture reading. Without Scripture
 Index nothing is shown.
 
+The entries of the calendar's Prolog that quote the verse stand last, each under its day, with a link that opens it
+in the calendar (1.9.1, with Scripture Index 0.4.0).
+
 Editors have "Remove from the reader" under each passage, with Undo (1.9.0, with Scripture Index 0.3.0, which keeps
 what was removed: includes/class-off.php there). It leaves the reader under every verse it speaks of. What
 was removed from all commandments in the Commandments plugin is left out too. Visitors see no such buttons.
