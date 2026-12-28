@@ -628,6 +628,8 @@ class BibleRender {
 .pr-bible .prb-comm.prb-arts li{margin:0 0 .9em}
 .pr-bible .prb-arts p{margin:0}
 .pr-bible .prb-art-work{font-weight:600}
+.pr-bible .prb-art-words p+p{margin-top:.5em}
+.pr-bible .prb-arts button.scrx-in-context{font-size:.85em;margin-right:1.4em;color:var(--prb-red)!important}
 .pr-bible .prb-art-panel{margin:.4em 0 1.2em;font-size:.92em}
 .pr-bible .prb-art-all,.pr-bible .prb-art-close{background:none;border:0;box-shadow:none;padding:.2em 0;color:var(--prb-red);font:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:0;width:auto}
 .pr-bible .prb-art-close{float:right;margin-left:1em}

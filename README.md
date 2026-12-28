@@ -223,6 +223,11 @@ Editors have "Remove from the reader" under each passage, with Undo (1.9.0, with
 what was removed: includes/class-off.php there). It leaves the reader under every verse it speaks of. What
 was removed from all commandments in the Commandments plugin is left out too. Visitors see no such buttons.
 
+Under each passage "Read in context" opens the paragraphs about it in the article, and a passage that says
+little more than the verse is shown with what stands before and after it (1.9.2, with Scripture Index 0.5.0:
+includes/class-context.php there). Passages chosen in Commandments for a verse by their subject stand among the
+others; in a debate each speaker has his own. Plain quotation marks are shown curly.
+
 ## The Bible pages (1.3.0; Psalms in the Greek numbering from 1.3.1; the reader from 1.4.0)
 
 The four Bibles, to read on the site, on one page "Bible" holding

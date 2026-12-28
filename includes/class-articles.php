@@ -122,7 +122,10 @@ class Articles {
 		return $out;
 	}
 
-	/** Each work once, a canon apart from the next, by its fullest passage: group => list of rows. */
+	/**
+	 * Each work once, a canon or a speech of a debate apart from the next, by its fullest passage: group => list of
+	 * rows. Passages chosen by hand for the verse (how: topic) stand for their work, one for each speaker.
+	 */
 	private static function works( array $rows ) {
 		usort(
 			$rows,
@@ -132,8 +135,17 @@ class Articles {
 		);
 		$out  = array_fill_keys( array_keys( self::GROUPS ), array() );
 		$seen = array();
+		$hand = array();
 		foreach ( $rows as $r ) {
-			$k = $r['post'] . '|' . $r['where'];
+			if ( 'topic' === $r['how'] ) {
+				$hand[ $r['post'] ] = true;
+			}
+		}
+		foreach ( $rows as $r ) {
+			if ( isset( $hand[ $r['post'] ] ) && 'topic' !== $r['how'] ) {
+				continue;
+			}
+			$k = $r['post'] . '|' . $r['where'] . '|' . $r['author'];
 			if ( isset( $out[ $r['type'] ] ) && ! isset( $seen[ $k ] ) ) {
 				$seen[ $k ]          = true;
 				$out[ $r['type'] ][] = $r;
@@ -164,22 +176,29 @@ class Articles {
 		return ' <button type="button" class="prb-art" data-verse="' . esc_attr( $label ) . '" aria-expanded="false" title="' . esc_attr( $say ) . '" aria-label="' . esc_attr( $say ) . '">' . (int) $n . '</button>';
 	}
 
+	/** With curly quotation marks, as in the articles themselves: the site's font draws a plain one as a closing mark. */
+	private static function t( $s ) {
+		return function_exists( 'scrx_curly' ) ? scrx_curly( $s ) : html_entity_decode( wptexturize( (string) $s ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	}
+
 	/** A link that opens the page at the passage, where the browser can (a text fragment). */
 	private static function link( array $r ) {
-		$words = preg_split( '/\s+/u', trim( (string) preg_replace( '/^…\s*/u', '', $r['words'] ) ), 7 );
+		$words = preg_split( '/\s+/u', trim( (string) preg_replace( '/^…\s*/u', '', self::t( $r['words'] ) ) ), 7 );
 		$start = count( $words ) > 6 && 'added' !== $r['how'] ? implode( ' ', array_slice( $words, 0, 6 ) ) : '';
 		return esc_url( $r['url'] ) . ( '' !== $start ? '#:~:text=' . esc_attr( str_replace( '-', '%2D', rawurlencode( $start ) ) ) : '' );
 	}
 
-	/** The works, by kind. */
+	/** The works, by kind. A passage that says little more than the verse is shown with what is about it (Scripture Index 0.5.0). */
 	public static function html( array $rows ) {
 		$html = '';
 		foreach ( self::works( $rows ) as $type => $list ) {
 			$html .= '<h3>' . esc_html( self::GROUPS[ $type ] ) . '</h3><ul>';
 			foreach ( $list as $i => $r ) {
-				$html .= '<li data-passage="' . (int) $r['id'] . '"' . ( $i >= self::OPEN ? ' hidden' : '' ) . '><p class="prb-art-work">' . ( '' !== $r['author'] ? esc_html( $r['author'] ) . ', ' : '' )
-					. '<a href="' . self::link( $r ) . '">' . esc_html( $r['title'] ) . '</a>' . ( '' !== $r['where'] ? ', ' . esc_html( $r['where'] ) : '' ) . '</p>'
-					. ( '' !== $r['words'] ? '<p class="prb-art-words">' . nl2br( esc_html( $r['words'] ) ) . '</p>' : '' ) . '</li>';
+				$words = '' !== $r['words'] && function_exists( 'scrx_wider' ) && 'added' !== $r['how'] ? scrx_wider( $r['post'], $r['words'] ) : $r['words'];
+				$html .= '<li data-scrx-passage data-passage="' . (int) $r['id'] . '"' . ( $i >= self::OPEN ? ' hidden' : '' ) . '><p class="prb-art-work">' . ( '' !== $r['author'] ? esc_html( $r['author'] ) . ', ' : '' )
+					. '<a href="' . self::link( $r ) . '">' . esc_html( self::t( $r['title'] ) ) . '</a>' . ( '' !== $r['where'] ? ', ' . esc_html( $r['where'] ) : '' ) . '</p>'
+					. ( '' !== $words ? '<div class="prb-art-words" data-scrx-text><p>' . implode( '</p><p>', array_map( 'nl2br', array_map( 'esc_html', preg_split( '/\n\s*\n/', self::t( $words ) ) ) ) ) . '</p></div>' : '' )
+					. ( '' !== $words && 'added' !== $r['how'] && function_exists( 'scrx_context_button' ) ? scrx_context_button( $r['id'] < 0 ? 'passage:' . -$r['id'] : 'row:' . $r['id'] ) . ' ' : '' ) . '</li>';
 			}
 			$html .= '</ul>';
 			if ( count( $list ) > self::OPEN ) {
