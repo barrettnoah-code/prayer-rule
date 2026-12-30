@@ -94,6 +94,11 @@ class Vault {
 		);
 	}
 
+	/** Has the current member a private rule? */
+	public static function has() {
+		return (bool) self::row();
+	}
+
 	/** The current member's row, or null. */
 	private static function row() {
 		global $wpdb;
@@ -172,6 +177,7 @@ class Vault {
 			),
 			array( '%d', '%d', '%s', '%s' )
 		);
+		delete_user_meta( get_current_user_id(), Choices::META );      // now in the private rule, encrypted
 		return array( 'version' => 1 );
 	}
 

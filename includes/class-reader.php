@@ -6,8 +6,9 @@
  * date, commemorations, fasting) and the service with the member's portion
  * in place. A member who sets up a private rule has it encrypted in the
  * browser (assets/reader.js, stored by the Vault class as ciphertext) and
- * can mark each service as kept. Without one, the portion is chosen on
- * the page and remembered only in that browser.
+ * can mark each service as kept. Without one, the settings
+ * chosen on the page are kept with the account of a logged-in reader (Choices),
+ * and only in the browser for a visitor.
  */
 
 namespace PrayerRule;
@@ -73,6 +74,9 @@ class Reader {
 			'verses'       => Render::show_verse_numbers(),
 			'evening'      => self::evening_hour(),
 			'user'         => get_current_user_id(),
+			// A logged-in reader without a private rule: their settings are kept with the account.
+			'choices'      => is_user_logged_in() ? esc_url_raw( rest_url( Rest::NS . '/choices' ) ) : '',
+			'saved'        => is_user_logged_in() ? Choices::current() : null,
 			'vault'        => $private ? esc_url_raw( rest_url( Rest::NS . '/vault' ) ) : '',
 			'sharing'      => $private ? esc_url_raw( rest_url( Rest::NS . '/sharing/' ) ) : '',
 			'mykey'        => $private ? (string) get_user_meta( get_current_user_id(), Sharing::META_KEY, true ) : '',
@@ -86,7 +90,7 @@ class Reader {
 			),
 		);
 		wp_enqueue_script( 'prayer-rule-reader', PRAYER_RULE_URL . 'assets/reader.js', array(), PRAYER_RULE_VERSION, true );
-		wp_add_inline_script( 'prayer-rule-reader', 'window.prayerRuleReader = ' . wp_json_encode( $config ) . ';', 'before' );
+		wp_add_inline_script( 'prayer-rule-reader', 'window.prayerRuleReader = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		wp_register_style( 'prayer-rule-reader', false, array(), PRAYER_RULE_VERSION );
 		wp_enqueue_style( 'prayer-rule-reader' );
 		wp_add_inline_style( 'prayer-rule-reader', Render::css() . self::css() );
@@ -149,7 +153,7 @@ class Reader {
 .prayer-rule-reader .pr-dialog-title{color:#921a0a;font-size:1.35em;margin:0 0 .8em;padding-bottom:.4em;border-bottom:1px solid var(--pr-line)}
 .prayer-rule-reader .pr-dialog h4{margin:1.4em 0 .5em}
 html.pr-modal-open{overflow:hidden}
-@media (max-width:600px){.prayer-rule-reader .pr-dialog{padding:2.2em .9em 1.2em;width:calc(100% - .8em);max-height:92vh}.prayer-rule-reader .pr-controls{gap:.35em}.prayer-rule-reader .pr-head{padding:.8em .6em}}
+@media (max-width:600px){.prayer-rule-reader .pr-dialog{padding:2.2em .9em 1.2em;width:calc(100% - .8em);max-height:92vh}.prayer-rule-reader .pr-dialog input[type=number],.prayer-rule-reader .pr-words-edit{font-size:16px}.prayer-rule-reader .pr-controls{gap:.35em}.prayer-rule-reader .pr-head{padding:.8em .6em}}
 /* On the members page the theme content column sets the width (the 42em limit is for the admin Preview). */
 .prayer-rule-reader .prayer-rule-reading{max-width:none}
 .prayer-rule-reader .pr-reading-section{text-align:center;color:#921a0a;font-weight:normal;font-size:1.1em;letter-spacing:.06em;text-transform:uppercase;margin:2em 0 .4em}
@@ -192,6 +196,26 @@ html.pr-modal-open{overflow:hidden}
 .prayer-rule-reader .pr-dialog select:hover{border-color:#921a0a}
 .prayer-rule-reader .pr-dialog select:focus{outline:none}
 .prayer-rule-reader .pr-dialog select:focus-visible{outline:2px solid rgba(146,26,10,.45);outline-offset:1px}
+.prayer-rule-reader .pr-dialog input[type=number],.prayer-rule-reader .pr-words-edit{border:1px solid var(--pr-line);border-radius:6px;background:#fff;color:inherit;padding:.38em .65em;line-height:1.3;box-sizing:border-box}
+.prayer-rule-reader .pr-dialog input.pr-number{width:7em}
+.prayer-rule-reader .pr-own-amount{display:flex;flex-wrap:wrap;gap:.6em 1em}
+.prayer-rule-reader .pr-card-prayers{display:flex;flex-wrap:wrap;gap:.2em .8em;margin:.8em 0 0;font-size:.92em}
+.prayer-rule-reader .pr-all{margin:0 0 .4em;font-size:.92em}
+.prayer-rule-reader .pr-prayer{border-bottom:1px solid var(--pr-line);padding:.35em 0}
+.prayer-rule-reader .pr-prayer.is-rule{border:1px solid var(--pr-line);border-radius:8px;background:var(--pr-tint);padding:.75em 1em;margin:.6em 0}
+.prayer-rule-reader .pr-prayer-head{display:flex;align-items:center;gap:.8em}
+.prayer-rule-reader .pr-prayer-title{flex:1;min-width:0;display:flex;flex-direction:column}
+.prayer-rule-reader .pr-suggest table{width:100%}
+.prayer-rule-reader .pr-suggest th{text-align:left;padding:1.1em 0 .2em}
+.prayer-rule-reader .pr-dialog .pr-prayer-name{background:none;border:0;box-shadow:none;padding:.3em 0 .3em 1em;text-indent:-1em;margin:0;color:inherit;text-align:left;font:inherit;line-height:1.35;text-transform:none;letter-spacing:0;white-space:normal;min-height:0}
+.prayer-rule-reader .pr-dialog .pr-prayer-name.pr-red{color:#921a0a}
+.prayer-rule-reader .pr-prayer-name::before{content:"›";display:inline-block;width:1em;text-indent:0;color:#921a0a;transition:transform .15s}
+.prayer-rule-reader .pr-prayer-name[aria-expanded=true]::before{transform:rotate(90deg) translateX(.1em)}
+.prayer-rule-reader .pr-prayer-title .pr-note{padding-left:1em;margin-top:-.2em}
+.prayer-rule-reader .pr-prayer.is-off .pr-prayer-name{opacity:.5;text-decoration:line-through}
+.prayer-rule-reader .pr-prayer-body{padding:.2em 0 .8em 1em}
+.prayer-rule-reader .pr-dialog .pr-words-edit{font:inherit;width:100%;resize:vertical;line-height:1.5}
+.prayer-rule-reader .pr-own-words p{margin:0 0 .6em}
 .prayer-rule-reader .pr-switch{display:inline-flex;align-items:center;gap:.55em;cursor:pointer;user-select:none;position:relative;min-height:2.3em}
 .prayer-rule-reader .pr-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .prayer-rule-reader .pr-switch-track{flex:none;width:2.4em;height:1.35em;border-radius:999px;background:rgba(127,127,127,.4);position:relative;transition:background .15s}

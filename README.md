@@ -27,7 +27,41 @@ how many days, the days with the whole rule kept, kathismas read (and how
 many times the whole Psalter), ladders of the Jesus Prayer, and a month
 calendar. They can print a report or download their whole record as a CSV
 file. All of this is worked out in their browser from the decrypted record.
-Without a private rule, the settings are kept only in that browser.
+Without a private rule, the settings of a logged-in reader are kept with the
+account, the same on every device, but not encrypted (1.10.0; user meta
+`prayer_rule_choices`, includes/class-choices.php); setting up a private rule
+moves them into it and deletes them there. A visitor's stay in the browser.
+
+### Choosing the prayers (1.10.0)
+
+The amounts the Small Ustav gives for each service are offered first; "another
+amount…" takes any number of kathismas (1–20) or Jesus Prayers (1–10,000; kept
+as ladders of 100, so 33 prayers are 0.33), and in the Cell Rule any number of
+prayers to the God-bearer (`gb`).
+
+"Choose the prayers", over the service and on each service in My rule, lists
+everything said in it, in order: each prayer can be switched off for that
+service, opened and read, and written in the reader's own words, for every
+service where it is said or only for this one. What is said at the kathismas
+stands after the service's own prayers, then what belongs only to Great
+Saturday evening, Pascha or Bright Week. The psalms are not rewritten: they
+follow the translation chosen.
+
+It is kept in the rule as `rule.custom` = `{ off: { service: { key: title } },
+words: { "slug" or "service/slug": { t, n } } }` and applied in the browser
+(`inOwnWords` in assets/reader.js); the site is not told what is left out, nor
+sent anyone's words with a service. Render::with_keys gives each item of an
+order its key: a prayer's short name, `psalm:…`, `dismissal`, `additions`, or for
+a line a mark made from its words. So renaming a prayer's short name, or
+rewording a `>` or `!` line of an order, makes a new item that is said again.
+With `marks` in the request, what the day fills in ([bow], [zapev …], [saint],
+[psalm …]) comes wrapped in `.pr-tok`, and is put into the reader's words where
+they have the same mark. Own words are only ever shown as text, never HTML.
+
+A nastavnik (a parent, for a child) has the same page and amounts under
+"Suggest a change to the rule"; the member sees what would be left out and can
+read the new words before accepting. Two devices saving at once keep each
+other's changes to the prayers.
 
 Every service begins with the entrance bows and ends with the departing
 bows, whatever its order says (they are added where an order lacks them;
@@ -57,8 +91,8 @@ suggestion. Either side can end a share.
 
 - **Who may read**: everyone without logging in (the default), anyone
   logged in, or only those who may keep a private rule. Readers without a
-  private rule choose their portion and Scripture bookmarks on the page,
-  kept only in their browser.
+  private rule choose their portion and Scripture bookmarks on the page, kept
+  with their account, or only in their browser when not logged in.
 - **Who may keep a private rule**: anyone logged in, or members of chosen
   Paid Memberships Pro levels. This covers the record and nastavnik sharing.
   A nastavnik is found only by exact username or email, only by such a
@@ -93,7 +127,9 @@ by phone shows that no one has swapped a key.
 The site keeps one row of ciphertext per member (`includes/class-vault.php`)
 and cannot read it; nor can its administrators or its host. They can see
 only that a member has set up a rule, its size and when it last changed,
-and who shares with whom and when they write — never what. (Commandments marked
+and who shares with whom and when they write — never what. (A logged-in reader
+without a private rule has settings in the account that are not encrypted; the
+page says so.) (Commandments marked
 as studied are another plugin's record and are not encrypted.) A
 lost passphrase can be replaced with the recovery code; if both are lost,
 no one can open the rule. Deleting the plugin keeps these rows.

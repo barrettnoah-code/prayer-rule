@@ -11,7 +11,8 @@
  * drop those tables by hand.
  *
  * The Bible chapters each member has marked as read are kept also (user meta
- * prayer_rule_bible_read), so that reinstalling loses nothing.
+ * prayer_rule_bible_read), and the settings of members without a private rule
+ * (prayer_rule_choices), so that reinstalling loses nothing.
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

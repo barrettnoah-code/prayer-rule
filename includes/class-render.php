@@ -20,6 +20,25 @@ class Render {
 	/** Translation of the reading being assembled (for [psalm] in prayers). */
 	private static $translation = null;
 
+	/**
+	 * Mark, in a prayer's text, what is filled in by the day ([bow], [zapev feast], [saint],
+	 * [psalm 50]), so that the reading page can put it into a reader's own words for that prayer.
+	 */
+	private static $mark = false;
+
+	public static function set_marks( $on ) {
+		self::$mark = (bool) $on;
+	}
+
+	/** Filter do_shortcode_tag. */
+	public static function mark_shortcode( $output, $tag, $attr, $m ) {
+		if ( ! self::$mark || ! in_array( $tag, array( 'bow', 'zapev', 'saint', 'psalm' ), true ) ) {
+			return $output;
+		}
+		$el = preg_match( '#<(p|h3|div|section)\b#', (string) $output ) ? 'div' : 'span';
+		return '<' . $el . ' class="pr-tok" data-tok="' . esc_attr( $m[0] ) . '">' . $output . '</' . $el . '>';
+	}
+
 	/** The saint of the day as named in a dismissal, when known (calendar). */
 	private static $saint = null;
 
@@ -123,9 +142,10 @@ class Render {
 		$day_feast         = $info ? ( Feasts::find( $info, 'matins' ) ?? Feasts::find( $info, 'vespers' ) ) : null;
 		$out               = array();
 		$bookmark          = null;   // next kathisma, carried from one portion to the next
-		$order_steps       = $info ? Ustav::seasonal_steps( $service_key, $info ) : null;
+		$ordinary          = ! empty( $context['ordinary'] );      // the service's own order, even in Bright Week
+		$order_steps       = $info && ! $ordinary ? Ustav::seasonal_steps( $service_key, $info ) : null;
 		$order_steps       = null !== $order_steps ? $order_steps : Orders::steps( $service['order'] );
-		$season            = $info ? Ustav::seasonal_key( $service_key, $info ) : '';
+		$season            = $info && ! $ordinary ? Ustav::seasonal_key( $service_key, $info ) : '';
 		$order_steps       = self::with_openings( $order_steps, '' !== $season && false === strpos( $season, 'pascha-eve' ) );
 		if ( 'cell-rule' === $service_key && ! empty( $context['bedtime'] ) ) {
 			$bedtime = Ustav::extra_steps( 'bedtime' );
@@ -142,12 +162,15 @@ class Render {
 				);
 			}
 		}
+		$order_steps = self::with_keys( $order_steps );
 		foreach ( $order_steps as $step ) {
+			$from = count( $out );
 			if ( 'cell-rule' === $service_key && 'text' === $step['type'] && 'god-bearer-prayers' === $step['slug'] ) {
 				continue;                            // the Cell Rule's prayers to the God-bearer come with its Jesus Prayers (rule_steps)
 			}
 			if ( 'rule' === $step['type'] ) {
 				$portion = $context['portions'][ $step['portion'] ] ?? array();
+				$portion['key'] = $step['portion'];
 				if ( empty( $portion['start'] ) && null !== $bookmark ) {
 					$portion['start'] = $bookmark;
 				}
@@ -194,9 +217,192 @@ class Render {
 			} else {
 				$out[] = $step;
 			}
+			if ( isset( $step['key'] ) ) {
+				for ( $i = $from, $n = count( $out ); $i < $n; $i++ ) {
+					$out[ $i ]['key'] = $step['key'];
+				}
+			}
 		}
 		list( self::$translation, self::$saint, self::$info, self::$service, self::$phase ) = $previous;
 		return $out;
+	}
+
+	/**
+	 * Each item of an order gets a key, by which a reader may leave it out: the prayer's short
+	 * name, "psalm:50", "dismissal", "additions", or for a line its words, shortened to a mark. The
+	 * same item a second time is "…#2". The entrance and departing bows are "entrance" and
+	 * "departing" in their paschal form too. Keys are the same on every day and in every order.
+	 */
+	private static function with_keys( $steps ) {
+		$seen = array();
+		foreach ( $steps as $i => $step ) {
+			switch ( $step['type'] ) {
+				case 'text':
+					$key = ! empty( $step['opening'] ) ? $step['opening'] : $step['slug'];
+					break;
+				case 'psalm':
+					$key = 'psalm:' . Kathismas::label( $step['pieces'] );
+					break;
+				case 'say':
+				case 'rubric':
+					$key = self::line_key( $step );
+					break;
+				case 'dismissal':
+				case 'additions':
+					$key = $step['type'];
+					break;
+				default:
+					continue 2;                      // the rule itself, headings
+			}
+			$seen[ $key ]       = ( $seen[ $key ] ?? 0 ) + 1;
+			$steps[ $i ]['key'] = $key . ( $seen[ $key ] > 1 ? '#' . $seen[ $key ] : '' );
+		}
+		return $steps;
+	}
+
+	private static function line_key( $step ) {
+		return $step['type'] . ':' . substr( md5( $step['line'] ), 0, 10 );
+	}
+
+	/** What a reader's own words for a step are kept under: the prayer's short name, or the line's key. Psalms have none. */
+	private static function words_key( $step ) {
+		if ( 'text' === $step['type'] ) {
+			return $step['slug'];
+		}
+		return in_array( $step['type'], array( 'say', 'rubric' ), true ) ? self::line_key( $step ) : '';
+	}
+
+	/**
+	 * Every prayer of a service, for the page where a reader chooses which to say and in what
+	 * words: array( 'groups' => array( array( 'id', 'title', 'items' ) ) ). An item has its key, title, and texts
+	 * ( words key, title, HTML with marks ); 'rule' stands where the kathismas are read. The
+	 * service's own order comes first, as on $date; then what is said at the kathismas and Jesus
+	 * Prayers; then what is said only on Great Saturday evening, on Pascha and in Bright Week.
+	 */
+	public static function service_prayers( $service_key, $date, $translation, $bedtime = false ) {
+		self::set_marks( true );
+		$context = array(
+			'translation' => $translation,
+			'date'        => $date,
+			'ordinary'    => true,
+			'bedtime'     => $bedtime,
+		);
+		$groups  = self::prayer_groups( self::assemble_service( $service_key, $context ), 'own', '', array() );
+		$have    = array();
+		foreach ( $groups as $group ) {
+			foreach ( $group['items'] as $item ) {
+				$have[ $item['key'] ] = true;
+			}
+		}
+
+		$previous = array( self::$translation, self::$info, self::$service, self::$phase );
+		list( self::$translation, self::$info, self::$service, self::$phase ) = array( Psalter::translation( $translation ), Calendar::day( $date ), $service_key, 'rule' );
+		$texts    = Services::rule_texts();
+		$inside   = array(
+			array( '', $texts['jesus_prayer'], '' ),
+			array( 'rule:after', $texts['after_stasis'], __( 'After each stasis and each ladder', 'prayer-rule' ) ),
+			array( 'rule:trisagion', '' !== $texts['after_kathisma'] ? 'trisagion-our-father' : '', __( 'After a kathisma, before its troparia', 'prayer-rule' ) ),
+			array( 'rule:troparia', str_replace( '{n}', '1', $texts['after_kathisma'] ), __( 'After a kathisma. Each kathisma has its own; this is the first', 'prayer-rule' ) ),
+			array( 'rule:o-come', '' !== $texts['after_kathisma'] ? 'o-come' : '', __( 'Between two kathismas', 'prayer-rule' ) ),
+		);
+		if ( 'cell-rule' === $service_key ) {
+			$inside[] = array( 'rule:god-bearer', 'god-bearer-bows', __( 'After the Jesus Prayers', 'prayer-rule' ) );
+		}
+		$items = array();
+		foreach ( $inside as $x ) {
+			$text = '' !== $x[1] ? self::text_step( $x[1] ) : array( 'type' => 'missing' );
+			if ( 'text' === $text['type'] ) {
+				$items[] = array(
+					'key'   => $x[0],
+					'title' => 'rule:troparia' === $x[0] ? __( 'Troparia and prayer after the kathisma', 'prayer-rule' ) : self::plain( $text['title'] ),
+					'note'  => $x[2],
+					'texts' => array( array( 'w' => $x[1], 'title' => self::plain( $text['title'] ), 'html' => $text['html'] ) ),
+				);
+			}
+		}
+		list( self::$translation, self::$info, self::$service, self::$phase ) = $previous;
+		$groups[] = array(
+			'id'    => 'rule',
+			'title' => __( 'With the kathismas and Jesus Prayers', 'prayer-rule' ),
+			'items' => $items,
+		);
+
+		foreach ( self::seasons( $service_key, $date ) as $season ) {
+			$steps = self::assemble_service( $service_key, array( 'translation' => $translation, 'date' => $season['date'] ) );
+			foreach ( self::prayer_groups( $steps, $season['key'], $season['title'], $have ) as $group ) {
+				if ( $group['items'] ) {
+					$groups[] = $group;
+				}
+				foreach ( $group['items'] as $item ) {
+					$have[ $item['key'] ] = true;
+				}
+			}
+		}
+		self::set_marks( false );
+		return array( 'groups' => $groups );
+	}
+
+	/** The days near $date on which the service has another order: key, title, and the first such day. */
+	private static function seasons( $service_key, $date ) {
+		$out  = array();
+		$info = Calendar::day( $date );
+		$days = $info['after_pascha'] <= 6 ? -$info['after_pascha'] : -$info['before_pascha'];       // to Pascha: this one until Bright Saturday, else the next
+		for ( $i = 0; $i <= 6; $i++ ) {
+			$day = gmdate( 'Y-m-d', strtotime( $info['civil'] . ' 12:00 UTC' ) + ( $days + $i ) * DAY_IN_SECONDS );
+			$key = Ustav::seasonal_key( $service_key, Calendar::day( $day ) );
+			if ( '' === $key || isset( $out[ $key ] ) ) {
+				continue;
+			}
+			$eve         = false !== strpos( $key, 'pascha-eve' );
+			$out[ $key ] = array(
+				'key'   => $key,
+				'date'  => $day,
+				'title' => $eve ? __( 'Only on the evening of Great Saturday', 'prayer-rule' ) : ( 0 === $i && false === strpos( $key, 'bright' ) ? __( 'Only on Pascha', 'prayer-rule' ) : __( 'Only in Bright Week', 'prayer-rule' ) ),
+			);
+		}
+		return $out;
+	}
+
+	/** Assembled steps as groups of items (a heading begins a new group), without the items in $have. */
+	private static function prayer_groups( $steps, $id, $title, $have ) {
+		$groups = array( array( 'id' => $id, 'title' => $title, 'items' => array() ) );
+		$at     = 0;
+		foreach ( $steps as $step ) {
+			if ( 'heading' === $step['type'] ) {
+				$groups[ ++$at ] = array( 'id' => $id . '-' . $at, 'title' => self::plain( $step['title'] ), 'items' => array() );
+				continue;
+			}
+			if ( 'empty-rule' === $step['type'] ) {
+				if ( ! $have ) {
+					$groups[ $at ]['items'][] = array( 'key' => 'rule', 'title' => self::plain( $step['name'] ), 'portion' => $step['portion'] );
+				}
+				continue;
+			}
+			if ( empty( $step['key'] ) || isset( $have[ $step['key'] ] ) || ! in_array( $step['type'], array( 'text', 'say', 'rubric', 'psalm' ), true ) ) {
+				continue;
+			}
+			$item = array( 'key' => $step['key'], 'title' => '', 'texts' => array() );
+			if ( 'psalm' === $step['type'] ) {
+				/* translators: %s: psalm number or numbers */
+				$item['title'] = sprintf( __( 'Psalm %s', 'prayer-rule' ), implode( ', ', array_column( $step['psalms'], 'psalm' ) ) );
+				$item['texts'][] = array( 'w' => '', 'title' => $item['title'], 'html' => self::psalms_html( $step['psalms'] ) );
+			} elseif ( 'text' === $step['type'] ) {
+				$item['title']   = 'additions' === $step['key'] ? __( 'The daily additions', 'prayer-rule' ) : ( 'dismissal' === $step['key'] ? __( 'The dismissal', 'prayer-rule' ) : self::plain( $step['title'] ) );
+				$item['texts'][] = array( 'w' => $step['slug'], 'title' => self::plain( $step['title'] ), 'html' => $step['html'] );
+			} else {
+				$html            = 'say' === $step['type'] ? self::say_html( $step['line'] ) : self::text( $step['line'] );
+				$item['title']   = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$item['kind']    = $step['type'];
+				$item['texts'][] = array( 'w' => self::words_key( $step ), 'title' => $item['title'], 'html' => '<p class="' . ( 'say' === $step['type'] ? 'is-style-prayer' : 'is-style-rubric' ) . '">' . $html . '</p>' );
+			}
+			$last = count( $groups[ $at ]['items'] ) - 1;
+			if ( $last >= 0 && $groups[ $at ]['items'][ $last ]['key'] === $step['key'] ) {      // the daily additions: two texts, one item
+				$groups[ $at ]['items'][ $last ]['texts'][] = $item['texts'][0];
+				continue;
+			}
+			$groups[ $at ]['items'][] = $item;
+		}
+		return $groups;
 	}
 
 	const ENTRANCE  = array( 'entrance-opening', 'entrance-opening-paschal' );
@@ -254,7 +460,7 @@ class Render {
 	private static function rule_steps( $portion, $name, $translation, $lent, $troparia = false, $cell = false ) {
 		$kathismas = max( 0, (int) ( $portion['kathismas'] ?? 0 ) );
 		$start     = min( 20, max( 1, (int) ( $portion['start'] ?? 1 ) ) );
-		$ladders   = max( 0, round( (float) ( $portion['ladders'] ?? 0 ) * 2 ) / 2 );
+		$ladders   = max( 0, round( (float) ( $portion['ladders'] ?? 0 ), 2 ) );       // any number of prayers: 0.33 is 33
 		$texts     = Services::rule_texts();
 		$steps     = array();
 		for ( $i = 0; $i < $kathismas; $i++ ) {
@@ -273,16 +479,16 @@ class Render {
 					'psalms'   => self::psalms( $pieces, $translation ),
 				);
 				if ( '' !== $texts['after_stasis'] ) {
-					$steps[] = self::text_step( $texts['after_stasis'] );
+					$steps[] = self::text_step( $texts['after_stasis'] ) + array( 'key' => 'rule:after' );
 				}
 			}
 			if ( $troparia && '' !== $texts['after_kathisma'] ) {
 				$after = self::text_step( str_replace( '{n}', (string) $number, $texts['after_kathisma'] ) );
 				if ( 'text' === $after['type'] ) {
-					$steps[] = self::text_step( 'trisagion-our-father' );
-					$steps[] = $after;
+					$steps[] = self::text_step( 'trisagion-our-father' ) + array( 'key' => 'rule:trisagion' );
+					$steps[] = $after + array( 'key' => 'rule:troparia' );
 					if ( $i < $kathismas - 1 ) {
-						$steps[] = self::text_step( 'o-come' );
+						$steps[] = self::text_step( 'o-come' ) + array( 'key' => 'rule:o-come' );
 					}
 				} else {
 					$steps[] = $after;             // shown as missing in the admin preview
@@ -290,42 +496,52 @@ class Render {
 			}
 		}
 		if ( $ladders > 0 ) {
-			$prayer  = '' !== $texts['jesus_prayer'] ? Texts::find( $texts['jesus_prayer'] ) : null;
-			$after   = '' !== $texts['after_stasis'] ? Texts::find( $texts['after_stasis'] ) : null;
+			$prayer  = '' !== $texts['jesus_prayer'] ? self::text_step( $texts['jesus_prayer'] ) : array();
+			$after   = '' !== $texts['after_stasis'] ? self::text_step( $texts['after_stasis'] ) : array();
 			$step = array(
 				'type'    => 'ladders',
 				'ladders' => $ladders,
 				'label'   => Services::ladders_label( $ladders ),
-				'html'    => $prayer ? Texts::html( $prayer ) : '',
-				'after'   => $after ? Texts::html( $after ) : '',
-				'lent'    => $lent,
+				'html'    => self::own_words( $prayer ),
+				'after'   => self::own_words( $after ),
+				'lent'    => $lent && $ladders >= 0.5,
 			);
 			if ( $cell ) {
 				// The Cell Rule (fol. 172v-173): the Jesus Prayers with their prostrations, "then"
 				// 100 waist bows to the God-bearer; or one of the book's shorter forms.
-				$form = Services::CELL_FORMS[ (int) $ladders ] ?? null;
+				$form = ! isset( $portion['gb'] ) && floor( $ladders ) === (float) $ladders ? ( Services::CELL_FORMS[ (int) $ladders ] ?? null ) : null;
 				if ( $form ) {
+					$mark       = self::$mark;
+					self::$mark = false;
 					/* translators: 1: "300 prostrations" (or "300 bows" on a day without prostrations), 2: number of Jesus Prayers */
 					$step['label'] = sprintf( __( 'Make %1$s, with %2$d Jesus Prayers:', 'prayer-rule' ), do_shortcode( '[bow rule word ' . $form[0] . ']' ), $form[1] );
+					self::$mark    = $mark;
 					$step['after'] = '';
 					$step['lent']  = false;
 				}
-				$bows          = $form ? $form[2] : 100;
-				$god_bearer    = Texts::find( 'god-bearer-bows' );
+				$bows          = $form ? $form[2] : ( $portion['gb'] ?? 100 );        // a number of one's own
+				$god_bearer    = self::text_step( 'god-bearer-bows' );
 				$step['cell']  = $bows
 					/* translators: %d: number of waist bows */
-					? '<p class="pr-rubric">' . esc_html( sprintf( __( 'Then make %d waist bows with the prayer:', 'prayer-rule' ), $bows ) ) . '</p>' . ( $god_bearer ? Texts::html( $god_bearer ) : '' )
-					: '<p class="pr-rubric">' . esc_html__( 'In this shortest form the book gives no prayers to the God-bearer.', 'prayer-rule' ) . '</p>';
+					? '<p class="pr-rubric">' . esc_html( sprintf( __( 'Then make %d waist bows with the prayer:', 'prayer-rule' ), $bows ) ) . '</p>' . self::own_words( $god_bearer )
+					: ( ! $form ? '' : '<p class="pr-rubric">' . esc_html__( 'In this shortest form the book gives no prayers to the God-bearer.', 'prayer-rule' ) . '</p>' );
+				$step['cell'] = '' !== $step['cell'] ? '<div data-key="rule:god-bearer">' . $step['cell'] . '</div>' : '';
 			}
 			$steps[] = $step;
 		}
 		if ( ! $steps ) {
 			$steps[] = array(
-				'type' => 'empty-rule',
-				'name' => $name,
+				'type'    => 'empty-rule',
+				'name'    => $name,
+				'portion' => $portion['key'] ?? 'main',
 			);
 		}
 		return $steps;
+	}
+
+	/** A prayer inside another block, so that a reader's own words for it can take its place. */
+	private static function own_words( $text ) {
+		return 'text' === ( $text['type'] ?? '' ) ? '<div data-w="' . esc_attr( $text['slug'] ) . '">' . $text['html'] . '</div>' : '';
 	}
 
 	private static function text_step( $slug ) {
@@ -529,24 +745,26 @@ class Render {
 	public static function html( $steps, $admin = false ) {
 		$html = '<div class="prayer-rule-reading">';
 		foreach ( $steps as $step ) {
+			$words = self::words_key( $step );
+			$attr  = ( ! empty( $step['key'] ) ? ' data-key="' . esc_attr( $step['key'] ) . '"' : '' ) . ( '' !== $words ? ' data-w="' . esc_attr( $words ) . '"' : '' );
 			switch ( $step['type'] ) {
 				case 'text':
 					if ( 'entrance' === ( $step['opening'] ?? '' ) ) {
-						$html .= '<section class="pr-text pr-opening pr-entrance">' . $step['html'] . '</section>';
+						$html .= '<section class="pr-text pr-opening pr-entrance"' . $attr . '>' . $step['html'] . '</section>';
 					} elseif ( 'departing' === ( $step['opening'] ?? '' ) ) {
-						$html .= '<section class="pr-text pr-opening pr-departing"><p class="pr-rubric">' . esc_html__( 'If this is the last service you pray now, end with the departing bows. If you go straight on to the next service, leave them out.', 'prayer-rule' ) . '</p>' . $step['html'] . '</section>';
+						$html .= '<section class="pr-text pr-opening pr-departing" data-key="departing"><p class="pr-rubric">' . esc_html__( 'If this is the last service you pray now, end with the departing bows. If you go straight on to the next service, leave them out.', 'prayer-rule' ) . '</p><div data-w="' . esc_attr( $words ) . '">' . $step['html'] . '</div></section>';
 					} else {
-						$html .= '<section class="pr-text">' . $step['html'] . '</section>';
+						$html .= '<section class="pr-text"' . $attr . '>' . $step['html'] . '</section>';
 					}
 					break;
 				case 'say':
-					$html .= '<p class="pr-say">' . self::say_html( $step['line'] ) . '</p>';
+					$html .= '<p class="pr-say"' . $attr . '>' . self::say_html( $step['line'] ) . '</p>';
 					break;
 				case 'rubric':
-					$html .= '<p class="pr-rubric">' . self::text( $step['line'] ) . '</p>';
+					$html .= '<p class="pr-rubric"' . $attr . '>' . self::text( $step['line'] ) . '</p>';
 					break;
 				case 'psalm':
-					$html .= '<section class="pr-psalms">' . self::psalms_html( $step['psalms'] ) . '</section>';
+					$html .= '<section class="pr-psalms"' . $attr . '>' . self::psalms_html( $step['psalms'] ) . '</section>';
 					break;
 				case 'heading':
 					$html .= '<h2 class="pr-kathisma pr-section-head">' . self::text( $step['title'] ) . '</h2>';
@@ -562,7 +780,7 @@ class Render {
 				case 'ladders':
 					$html .= '<section class="pr-ladders"><p class="pr-rubric">' . self::text( $step['label'] ) . '</p>' . $step['html'];
 					if ( '' !== $step['after'] ) {
-						$html .= '<p class="pr-rubric">' . esc_html__( 'After each ladder:', 'prayer-rule' ) . '</p>' . $step['after'];
+						$html .= '<div data-key="rule:after"><p class="pr-rubric">' . ( $step['ladders'] < 1 ? esc_html__( 'After them:', 'prayer-rule' ) : esc_html__( 'After each ladder:', 'prayer-rule' ) ) . '</p>' . $step['after'] . '</div>';
 					}
 					if ( $step['lent'] ) {
 						$html .= '<p class="pr-rubric">' . esc_html__( 'In Great Lent, make 17 prostrations to the ground for each ladder.', 'prayer-rule' ) . '</p>';

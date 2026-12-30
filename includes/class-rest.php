@@ -55,6 +55,15 @@ class Rest {
 		);
 		register_rest_route(
 			self::NS,
+			'/services/(?P<service>[a-z-]+)/prayers',
+			array(
+				'methods'             => array( 'GET', 'POST' ),
+				'callback'            => array( __CLASS__, 'prayers' ),
+				'permission_callback' => $member,
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/services/(?P<service>[a-z-]+)/reading',
 			array(
 				'methods'             => array( 'GET', 'POST' ),   // the reading page posts, so the portion stays out of URLs and logs
@@ -62,6 +71,15 @@ class Rest {
 				'permission_callback' => $member,
 			)
 		);
+	}
+
+	/** Every prayer of a service, for the page where a reader chooses which to say and in what words. */
+	public static function prayers( \WP_REST_Request $request ) {
+		$key = sanitize_key( $request['service'] );
+		if ( ! Services::get( $key ) || ! Services::get( $key )['order'] ) {
+			return new \WP_Error( 'prayer_rule_no_service', 'No such service.', array( 'status' => 404 ) );
+		}
+		return Render::service_prayers( $key, Calendar::civil( (string) $request['date'] ), (string) $request['translation'], (bool) $request['bedtime'] );
 	}
 
 	/**
@@ -185,13 +203,17 @@ class Rest {
 			$portions[ sanitize_key( $portion ) ] = array(
 				'kathismas' => min( 20, absint( $values['kathismas'] ?? 0 ) ),
 				'start'     => absint( $values['start'] ?? 0 ),   // 0: continue from the portion before
-				'ladders'   => min( 50, (float) ( $values['ladders'] ?? 0 ) ),
+				'ladders'   => min( 100, (float) ( $values['ladders'] ?? 0 ) ),
 			);
+			if ( isset( $values['gb'] ) ) {                       // the Cell Rule: how many prayers to the God-bearer
+				$portions[ sanitize_key( $portion ) ]['gb'] = min( 10000, absint( $values['gb'] ) );
+			}
 		}
 		if ( null !== $request['verses'] ) {
 			Render::set_verse_numbers( (bool) $request['verses'] );
 		}
 		Render::set_verse_lines( ! empty( $request['lines'] ) );
+		Render::set_marks( ! empty( $request['marks'] ) );
 		$steps = Render::assemble_service(
 			$key,
 			array(
@@ -236,12 +258,14 @@ class Rest {
 				break;
 			}
 		}
+		$html = Render::html( $steps ) . $notice;
+		Render::set_marks( false );
 		return array(
 			'service'     => $key,
 			'day'         => $day,
 			'translation' => $translation,
 			'steps'       => $steps,
-			'html'        => Render::html( $steps ) . $notice,
+			'html'        => $html,
 			'day_html'    => $request['date'] ? Reader::day_html( Calendar::day( (string) $request['date'] ), $key ) : '',
 		);
 	}

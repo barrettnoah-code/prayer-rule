@@ -1,0 +1,12 @@
+[
+	{
+		"id": "1.10.0-custom",
+		"pages": [ "rule" ],
+		"text": "“Choose the prayers” shows every prayer of a service, to switch off or to write in your own words, and any number of kathismas or Jesus Prayers can be set."
+	},
+	{
+		"id": "1.10.0-account",
+		"pages": [ "rule" ],
+		"text": "Daily Rule settings are kept with your account when you are logged in."
+	}
+]

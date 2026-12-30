@@ -64,6 +64,12 @@
 	function addDays(s, n) { var d = parseIso(s); d.setDate(d.getDate() + n); return iso(d); }
 	function defaultDay() { var d = new Date(); if (d.getHours() >= C.evening) { d.setDate(d.getDate() + 1); } return iso(d); }
 	function daysAgo(s) { return Math.round((parseIso(defaultDay()) - parseIso(s)) / 86400000); }
+	/** Ladders as words; a number of prayers that is not whole or half ladders is said as prayers. */
+	function ladderText(n) {
+		var c = Math.round(n * 100);
+		if (c % 50) { return c.toLocaleString() + (c === 1 ? ' Jesus Prayer' : ' Jesus Prayers'); }
+		return half(c / 100) + (c > 100 ? ' ladders' : ' ladder');
+	}
 	function half(n) { return String(n).replace('.5', '½').replace(/^0½/, '½'); }
 	function b64(bytes) { var s = ''; bytes = new Uint8Array(bytes); for (var i = 0; i < bytes.length; i++) { s += String.fromCharCode(bytes[i]); } return btoa(s); }
 	function unb64(str) { var s = atob(str), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) { b[i] = s.charCodeAt(i); } return b; }
@@ -128,6 +134,7 @@
 	async function readEnvelope(env) {
 		V.rule = JSON.parse(dec.decode(await unseal(V.key, env.rule, 'rule')));
 		V.log = JSON.parse(dec.decode(await unseal(V.key, env.log, 'log')));
+		V.base = JSON.stringify(V.rule.custom || {});
 		if (env.priv) { await usePrivate(await unseal(V.key, env.priv, 'priv')); }
 	}
 
@@ -187,10 +194,11 @@
 			env.rule = await seal(V.key, enc.encode(JSON.stringify(V.rule)), 'rule');
 			env.log = await seal(V.key, enc.encode(JSON.stringify(V.log)), 'log');
 			var r = await api('PUT', { version: V.version, envelope: env });
-			if (r.status === 200) { V.version = r.data.version; V.envelope = env; status(''); pushShares(); return true; }
+			if (r.status === 200) { V.version = r.data.version; V.envelope = env; V.base = JSON.stringify(V.rule.custom || {}); status(''); pushShares(); return true; }
 			if (r.status === 409 && r.data.envelope) {
 				var theirs = { rule: JSON.parse(dec.decode(await unseal(V.key, r.data.envelope.rule, 'rule'))), log: JSON.parse(dec.decode(await unseal(V.key, r.data.envelope.log, 'log'))) };
 				V.log = mergeLog(theirs.log, V.log);
+				Object.assign(customOf(V.rule), mergeCustom(V.base, V.rule.custom, theirs.rule.custom)); V.base = JSON.stringify(theirs.rule.custom || {});
 				if ((theirs.rule.updated || '') > (V.rule.updated || '')) { V.rule.services = theirs.rule.services; V.rule.translation = theirs.rule.translation; V.rule.verses = theirs.rule.verses; V.rule.lines = theirs.rule.lines; }
 				V.version = r.data.version; V.envelope = r.data.envelope;
 				continue;
@@ -222,11 +230,47 @@
 		}
 		return rule;
 	}
-	var L = loadLocal();
+	/**
+	 * A logged-in reader without a private rule: the settings are kept with the account
+	 * (includes/class-choices.php), the same on every device. A visitor's stay in this browser.
+	 */
+	var A = { on: !!C.choices, v: 0, base: '{}', busy: false, again: false };
+	function accountRule(got) {
+		A.v = got.v || 0;
+		var rule = null; try { rule = got.rule ? JSON.parse(got.rule) : null; } catch (e) {}
+		A.base = JSON.stringify((rule && rule.custom) || {});
+		return rule && Object.assign(blankRule(), rule);
+	}
+	/** Is there an account to keep the settings with (and no private rule, open or locked)? */
+	function inAccount() { return A.on && !V.key && !V.exists; }
+	async function saveAccount() {
+		if (A.busy) { A.again = true; return; }                    // one at a time, the latest last
+		A.busy = true;
+		try {
+			do {
+				A.again = false;
+				for (var i = 0, ok = false; i < 3 && !ok; i++) {
+					var sent = JSON.stringify(L);
+					var r = await fetch(C.choices, { method: 'PUT', credentials: 'same-origin', cache: 'no-store', headers: jsonHeaders(), body: JSON.stringify({ v: A.v, rule: sent }) });
+					var data = await r.json().catch(function () { return {}; });
+					if (r.ok) { A.v = data.v; A.base = JSON.stringify(JSON.parse(sent).custom || {}); ok = true; }
+					else if (r.status === 409) {
+						// Saved on another device meanwhile: keep its changes to the prayers beside ours.
+						var base = A.base, theirs = accountRule(data);
+						Object.assign(customOf(L), mergeCustom(base, L.custom, theirs && theirs.custom));     // in place: the page of prayers may be open
+					} else { throw r; }
+				}
+				if (!ok) { throw new Error('changed'); }
+			} while (A.again);
+			if (note.dataset.saving) { delete note.dataset.saving; status(''); }
+		} catch (e) { note.dataset.saving = '1'; status('Your settings could not be saved to your account. Please check your connection; they are saved at the next change.', true); }
+		A.busy = false;
+	}
+	var L = (C.saved && C.saved.rule && accountRule(C.saved)) || loadLocal();
 	var UI = { service: (function () { try { return localStorage.getItem(LOCAL + '.service'); } catch (e) { return null; } })(), day: defaultDay(), panel: '' };
 	function R() { return V.key ? V.rule : L; }
 	function saveSettings() {
-		if (V.key) { V.rule.updated = now(); saveVault(); } else { try { localStorage.setItem(LOCAL, JSON.stringify(L)); } catch (e) {} }
+		if (V.key) { V.rule.updated = now(); saveVault(); } else if (inAccount()) { L.updated = now(); saveAccount(); } else { try { localStorage.setItem(LOCAL, JSON.stringify(L)); } catch (e) {} }
 	}
 	function portionOf(svcKey, pKey) {
 		var r = R(), s = serviceByKey(svcKey), p = s.portions.filter(function (x) { return x.key === pKey; })[0];
@@ -379,7 +423,7 @@
 			title, body
 		]);
 		dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });   // a click outside the box
-		dlg.addEventListener('close', function () { document.documentElement.classList.remove('pr-modal-open'); });
+		dlg.addEventListener('close', function () { if (!root.querySelector('dialog[open]')) { document.documentElement.classList.remove('pr-modal-open'); } });
 		var btn = el('button', { type: 'button', class: 'pr-tool', on: { click: function () { openPanel(body); } } });
 		body.dlg = dlg; body.titleEl = title; body.btn = btn;
 		tools.appendChild(btn);
@@ -399,6 +443,9 @@
 	function panelShown(body, yes) { body.btn.style.display = yes ? '' : 'none'; if (!yes && body.dlg.open) { body.dlg.close(); } }
 
 	var settings = panel('pr-settings');
+	var prayers = panel('pr-settings pr-prayers');
+	prayers.btn.textContent = 'Choose the prayers';
+	prayers.btn.addEventListener('click', function () { openPrayers(UI.service, null); });
 	var readingPanel = panel('pr-settings pr-reading-panel');
 	var record = panel('pr-record');
 	var note = el('p', { class: 'pr-status', role: 'status' });
@@ -558,6 +605,7 @@
 	// ---- service buttons, with a mark for each service kept that day
 
 	function drawTabs() {
+		panelShown(prayers, UI.service !== 'reading' || prayers.dlg.open);
 		tabs.innerHTML = '';
 		C.services.forEach(function (s) {
 			var e = entry(UI.day, s.key), kept = e && e.kept;
@@ -591,7 +639,7 @@
 		panelTitle(settings, V.key ? 'My rule' : 'My portion and settings');
 		settings.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: V.key
 			? 'The services you keep, and the kathismas and ladders of the Psalter you read at each. A service switched off can still be read, but is left out of your record.'
-			: 'Your portion of the Psalter at each service. These settings are kept only in this browser.' }));
+			: 'Your portion of the Psalter at each service. ' + whereKept() }));
 		settings.appendChild(setHead('Services'));
 		var cards = el('div', { class: 'pr-cards' });
 		C.services.forEach(function (s) {
@@ -605,13 +653,7 @@
 			var body = el('div', { class: 'pr-card-body' });
 			s.portions.forEach(function (p) {
 				var v = portionOf(s.key, p.key);
-				var k = [[0, 'none']].concat(p.kathismas.map(function (n) { return [n, n]; }));
-				var l = ladderChoices(p, v.ladders);
-				body.appendChild(el('div', { class: 'pr-card-row' }, [
-					s.portions.length > 1 ? el('span', { class: 'pr-row-label', text: p.name }) : null,
-					fld('Kathismas', select(k, v.kathismas, function (x) { v.kathismas = +x; saveSettings(); if (s.key === UI.service) { show(); } })),
-					fld(p.forms ? 'Jesus Prayers' : 'Ladders', select(l, v.ladders, function (x) { v.ladders = +x; saveSettings(); if (p.forms) { drawSettings(); } if (s.key === UI.service) { show(); } }))
-				]));
+				body.appendChild(amounts(s, p, v, function (redrawn) { saveSettings(); if (p.forms && redrawn) { drawSettings(); } if (s.key === UI.service) { show(); } }));
 				if (p.forms) {
 					var chosen = p.forms.filter(function (f) { return f[0] === v.ladders; })[0];
 					body.appendChild(el('p', { class: 'pr-note', text: (chosen ? chosen[2] + '. ' : '') + 'The book’s full rule or one of its shorter forms: the prostrations follow the day’s bows, and the prayers to the God-bearer are waist bows after the Jesus Prayers. With “none”, only the kathismas are read, and none of this is shown.' }));
@@ -624,6 +666,10 @@
 					el('span', { class: 'pr-note', text: 'Said after the Cell Rule, for those who wish to keep it more strictly. Part of the Cell Rule; your record is the same with or without them.' })
 				]));
 			}
+			body.appendChild(el('p', { class: 'pr-card-prayers' }, [
+				el('button', { type: 'button', class: 'pr-link', text: 'Choose the prayers', on: { click: function () { openPrayers(s.key, null); } } }),
+				el('span', { class: 'pr-note', text: customText(r.custom, s.key) })
+			]));
 			card.appendChild(body);
 			cards.appendChild(card);
 		});
@@ -644,6 +690,321 @@
 		drawReadingPanel();
 	}
 
+	/** Where the settings of a reader without an open private rule are kept, in words. */
+	function whereKept() {
+		return inAccount()
+			? 'These settings are kept with your account, the same on every device. They are not encrypted; in a private rule they are.'
+			: 'These settings are kept only in this browser.';
+	}
+
+	/**
+	 * How much is read in a portion: the amounts the Small Ustav gives, or "another amount", typed.
+	 * v: { kathismas, ladders, gb }: ladders are hundreds of Jesus Prayers (0.33 is 33); gb, only
+	 * with an amount of one's own in the Cell Rule, is how many prayers to the God-bearer.
+	 * changed( true ) after a choice from the list.
+	 */
+	function amounts(s, p, v, changed) {
+		function number(value, min, max, label, set) {
+			var i = el('input', { type: 'number', min: min, max: max, step: 1, inputmode: 'numeric', class: 'pr-number', 'aria-label': label, value: value });
+			i.addEventListener('change', function () {
+				var n = Math.min(max, Math.max(min, Math.round(+i.value) || min));
+				i.value = n; set(n); changed(false);
+			});
+			return i;
+		}
+		function choice(label, options, value, own, field, set, begin) {
+			var listed = !own && options.some(function (o) { return o[0] === value; });
+			var sel = select(options.concat([['own', 'another amount…']]), listed ? value : 'own', function (x) {
+				if (x !== 'own') { set(+x); field.style.display = 'none'; changed(true); return; }
+				// The number begins at the amount chosen before, and counts from now on.
+				field.style.display = ''; begin(); changed(false);
+				var i = field.querySelector('input'); i.focus(); i.select();
+			});
+			field.style.display = listed ? 'none' : '';
+			return [fld(label, sel), field];
+		}
+		var row = el('div', { class: 'pr-card-row' }, [s.portions.length > 1 ? el('span', { class: 'pr-row-label', text: p.name }) : null]);
+		var k = [[0, 'none']].concat(p.kathismas.map(function (n) { return [n, n]; }));
+		var kn = number(v.kathismas || 1, 1, 20, 'How many kathismas', function (n) { v.kathismas = n; });
+		choice('Kathismas', k, v.kathismas, false, fld('How many (1–20)', kn), function (n) { v.kathismas = n; }, function () { v.kathismas = v.kathismas || 1; kn.value = v.kathismas; })
+			.forEach(function (x) { row.appendChild(x); });
+		var l = [[0, p.forms ? 'none (kathismas only)' : 'none']].concat(p.forms ? p.forms.map(function (f) { return [f[0], f[1]]; }) : p.ladders.map(function (n) { return [n, half(n)]; }));
+		/** To the God-bearer: one's own number, else the form's, else 100. */
+		function bows() { var f = (p.forms || []).filter(function (x) { return x[0] === v.ladders; })[0]; return v.gb !== undefined ? v.gb : (f ? f[3] : 100); }
+		var gb = p.forms ? number(bows(), 0, 10000, 'How many prayers to the God-bearer', function (n) { v.gb = n; }) : null;
+		var jp = number(Math.round(v.ladders * 100) || 100, 1, 10000, 'How many Jesus Prayers', function (n) { if (gb) { v.gb = bows(); } v.ladders = n / 100; });
+		var own = el('span', { class: 'pr-own-amount' }, [fld('How many Jesus Prayers', jp)]);
+		if (gb) { own.appendChild(fld('To the God-bearer', gb)); }
+		choice(p.forms ? 'Jesus Prayers' : 'Ladders', l, v.ladders, v.gb !== undefined, own, function (n) { v.ladders = n; delete v.gb; },
+			function () { if (gb) { v.gb = bows(); gb.value = v.gb; } v.ladders = v.ladders || 1; jp.value = Math.round(v.ladders * 100); })
+			.forEach(function (x) { row.appendChild(x); });
+		return row;
+	}
+
+	// ---- which prayers are said, and in what words. In the rule as rule.custom =
+	// { off: { service: { key: title } }, words: { 'slug' or 'service/slug': { t: text, n: title } } }
+	// The keys come with the service from the site (Render::with_keys). It is applied here, in the
+	// browser: the site is never told what is left out or in what words a prayer is said.
+
+	function customOf(r) {
+		var c = r.custom && typeof r.custom === 'object' ? r.custom : (r.custom = {});
+		if (!c.off || Array.isArray(c.off)) { c.off = {}; }
+		if (!c.words || Array.isArray(c.words)) { c.words = {}; }
+		return c;
+	}
+	/** A service's own words for a prayer come before those for every service. */
+	function wordsFor(c, svcKey, w) { var all = (c && c.words) || {}; return (w && (all[svcKey + '/' + w] || all[w])) || null; }
+	function customText(c, svcKey) {
+		var off = Object.keys((c && c.off && c.off[svcKey]) || {}).length;
+		return off ? (off === 1 ? '1 prayer left out' : off + ' prayers left out') : '';
+	}
+	/** What changed from a to b, as { off: { service: { key: title, or 0: said again } }, words: { key: { t, n }, or 0: the book's } }, or null. */
+	function diffCustom(a, b) {
+		a = customOf({ custom: a }); b = customOf({ custom: b });
+		var d = { off: {}, words: {} }, any = false;
+		Object.keys(Object.assign({}, a.off, b.off)).forEach(function (s) {
+			var x = a.off[s] || {}, y = b.off[s] || {};
+			Object.keys(Object.assign({}, x, y)).forEach(function (k) {
+				if ((k in x) === (k in y)) { return; }
+				d.off[s] = d.off[s] || {}; d.off[s][k] = k in y ? y[k] : 0; any = true;
+			});
+		});
+		Object.keys(Object.assign({}, a.words, b.words)).forEach(function (w) {
+			var x = a.words[w], y = b.words[w];
+			if ((x && x.t) === (y && y.t)) { return; }
+			d.words[w] = y || 0; any = true;
+		});
+		return any ? d : null;
+	}
+	function applyCustom(c, d) {
+		c = customOf({ custom: JSON.parse(JSON.stringify(c || {})) });
+		Object.keys((d && d.off) || {}).forEach(function (s) {
+			if (!serviceByKey(s)) { return; }
+			var off = c.off[s] || (c.off[s] = {});
+			Object.keys(d.off[s]).forEach(function (k) { if (d.off[s][k]) { off[k] = String(d.off[s][k]); } else { delete off[k]; } });
+			if (!Object.keys(off).length) { delete c.off[s]; }
+		});
+		Object.keys((d && d.words) || {}).forEach(function (w) {
+			var x = d.words[w];
+			if (x && typeof x.t === 'string') { c.words[w] = { t: x.t, n: String(x.n || w) }; } else { delete c.words[w]; }
+		});
+		return c;
+	}
+	/** Two devices changed the prayers: theirs, with what was changed here since the last save (base, as JSON). */
+	function mergeCustom(base, mine, theirs) {
+		var b; try { b = JSON.parse(base || '{}'); } catch (e) { b = {}; }
+		return applyCustom(theirs, diffCustom(b, mine));
+	}
+	/** A suggestion's changes to the prayers: lines of text, and new words to unfold and read before accepting. */
+	function describeCustom(d) {
+		var out = [];
+		Object.keys((d && d.off) || {}).forEach(function (s) {
+			var svc = serviceByKey(s), off = d.off[s], gone = [], back = 0;
+			if (!svc) { return; }
+			Object.keys(off).forEach(function (k) { if (off[k]) { gone.push(String(off[k])); } else { back++; } });
+			if (gone.length) { out.push(svc.name + ', left out: ' + gone.join('; ')); }
+			if (back) { out.push(svc.name + ': ' + (back === 1 ? '1 prayer' : back + ' prayers') + ' said again'); }
+		});
+		Object.keys((d && d.words) || {}).forEach(function (w) {
+			var x = d.words[w], at = w.indexOf('/') > 0 ? serviceByKey(w.split('/')[0]) : null;
+			if (!x) { out.push('The book’s words again for a prayer changed before' + (at ? ' (' + at.name + ')' : '')); return; }
+			out.push(el('details', {}, [el('summary', { text: 'Other words for “' + (x.n || w) + '”' + (at ? ' (' + at.name + ' only)' : '') }), el('div', { class: 'pr-own-words' }, paragraphs(String(x.t), null))]));
+		});
+		return out;
+	}
+
+	/**
+	 * A prayer as text to edit: a blank line between paragraphs, "! " before an instruction (all in
+	 * red), other red words in {braces}; words in (parentheses) are red of themselves. What the day
+	 * fills in stands as its mark, [bow] or [saint].
+	 */
+	function toText(box) {
+		var out = [];
+		function inline(n) {
+			if (n.nodeType === 3) { return n.nodeValue.replace(/\s+/g, ' '); }
+			if (n.nodeType !== 1) { return ''; }
+			if (n.classList.contains('pr-tok')) { return n.dataset.tok; }
+			if (n.tagName === 'BR') { return '\n'; }
+			var s = [].map.call(n.childNodes, inline).join('');
+			return n.classList.contains('pr-red') && s.trim().length > 1 && !/^\(.*\)$/.test(s.trim()) ? '{' + s + '}' : s;
+		}
+		[].forEach.call(box.childNodes, function walk(n) {
+			if (n.nodeType === 1 && !n.classList.contains('pr-tok') && !/^(P|H\d|SPAN|EM|STRONG|A|BR)$/.test(n.tagName)) { [].forEach.call(n.childNodes, walk); return; }
+			var s = inline(n).trim();
+			if (s) { out.push((n.nodeType === 1 && /is-style-rubric|pr-rubric/.test(n.className) ? '! ' : '') + s); }
+		});
+		return out.join('\n\n');
+	}
+	/**
+	 * Text as paragraphs. marks: { '[bow]': [nodes in turn] } as the day has them, or null. The
+	 * text is only ever set as text, never as HTML: it may come from another member.
+	 */
+	function paragraphs(text, marks) {
+		var used = {};
+		function filled(tok) {
+			var list = marks && marks[tok];
+			if (!list || !list.length) { return document.createTextNode(marks ? '' : tok); }
+			var i = used[tok] || 0; used[tok] = i + 1;
+			return list[Math.min(i, list.length - 1)].cloneNode(true);
+		}
+		return text.split(/\n\s*\n/).map(function (par) { return par.trim(); }).filter(Boolean).map(function (par) {
+			var red = /^!/.test(par), only = /^\[[^\]]*\]$/.test(par);
+			var p = el(only ? 'div' : 'p', only ? {} : { class: red ? 'is-style-rubric' : 'is-style-prayer' });
+			(red ? par.replace(/^!\s*/, '') : par).split(/(\[[^\]\n]*\]|\([^()\[\]\n]*\)|\{[^{}\[\]\n]*\}|\n)/).forEach(function (bit) {
+				if (!bit) { return; }
+				if (bit === '\n') { p.appendChild(el('br')); }
+				else if (/^\[(bow|zapev|saint|psalm)\b/.test(bit)) { p.appendChild(filled(bit)); }
+				else if (bit[0] === '(') { p.appendChild(el('span', { class: 'pr-red', text: curly(bit) })); }
+				else if (bit[0] === '{') { p.appendChild(el('span', { class: 'pr-red', text: curly(bit.slice(1, -1)) })); }
+				else { p.appendChild(document.createTextNode(curly(bit))); }
+			});
+			return p;
+		});
+	}
+	function marksIn(box) {
+		var m = {};
+		box.querySelectorAll('.pr-tok').forEach(function (t) { if (!t.parentNode.closest('.pr-tok')) { (m[t.dataset.tok] = m[t.dataset.tok] || []).push(t); } });
+		return m;
+	}
+	/** The service from the site, without what is left out, and in the reader's words. */
+	function inOwnWords(html, svcKey, c) {
+		var box = el('div'), off = (c && c.off && c.off[svcKey]) || {};
+		box.innerHTML = html;
+		box.querySelectorAll('[data-key]').forEach(function (x) { if (x.dataset.key in off) { x.remove(); } });
+		box.querySelectorAll('[data-w]').forEach(function (x) {
+			var own = wordsFor(c, svcKey, x.dataset.w);
+			if (!own) { return; }
+			var marks = marksIn(x), into = x;
+			if (x.tagName === 'P') { into = el('div'); x.replaceWith(into); } else { x.innerHTML = ''; }
+			paragraphs(own.t, marks).forEach(function (p) { into.appendChild(p); });
+		});
+		var reading = box.querySelector('.prayer-rule-reading');
+		if (reading && !reading.textContent.trim()) {
+			reading.appendChild(el('p', { class: 'pr-note' }, ['Every prayer of this service is left out. ', el('button', { type: 'button', class: 'pr-link', text: 'Choose the prayers', on: { click: function () { openPrayers(svcKey, null); } } })]));
+		}
+		var all = document.createDocumentFragment();
+		while (box.firstChild) { all.appendChild(box.firstChild); }
+		return all;
+	}
+
+	/**
+	 * The page where the prayers of a service are chosen. o: null for one's own rule, or
+	 * { rule, changed } for the copy a nastavnik is changing to suggest.
+	 */
+	var asked = 0;
+	function openPrayers(svcKey, o) {
+		var svc = serviceByKey(svcKey), mine = ++asked;
+		if (!svc) { return; }
+		var r = o ? o.rule : R(), c = customOf(r);
+		function changed() {
+			if (o) { o.changed(); return; }
+			saveSettings(); drawSettings(); if (UI.service === svcKey) { show(); }
+		}
+		prayers.titleEl.textContent = 'The prayers of ' + svc.name;
+		prayers.innerHTML = '';
+		prayers.appendChild(el('p', { class: 'pr-note', text: 'Loading…' }));
+		openPanel(prayers);
+		fetch(C.rest + svcKey + '/prayers', {
+			method: 'POST', credentials: 'same-origin', headers: jsonHeaders(),
+			body: JSON.stringify({ date: UI.day, translation: r.translation, bedtime: r.services[svcKey] && r.services[svcKey].bedtime ? 1 : 0 })
+		}).then(function (res) { if (!res.ok) { throw res; } return res.json(); }).then(function (data) {
+			if (mine !== asked) { return; }
+			prayers.innerHTML = '';
+			prayers.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Switch off a prayer to leave it out of this service. Open it to read it, or to write it in the words you are used to. The psalms are read in the translation chosen under “' + (V.key ? 'My rule' : 'My portion and settings') + '”.' + (o || V.key ? '' : ' ' + whereKept()) }));
+			data.groups.forEach(function (g) {
+				if (g.title) { prayers.appendChild(setHead(g.title)); }
+				var switches = [];
+				function all(on) { switches.forEach(function (s) { s(on); }); changed(); }
+				if (g.id === 'own') {
+					prayers.appendChild(el('p', { class: 'pr-all' }, [
+						el('button', { type: 'button', class: 'pr-link', text: 'Leave out all', on: { click: function () { all(false); } } }), ' · ',
+						el('button', { type: 'button', class: 'pr-link', text: 'Say all', on: { click: function () { all(true); } } })
+					]));
+				}
+				var list = el('div', { class: 'pr-prayer-list' });
+				g.items.forEach(function (it) { list.appendChild(prayerRow(it, svc, r, c, switches, changed)); });
+				prayers.appendChild(list);
+			});
+		}).catch(function () { if (mine === asked) { prayers.innerHTML = ''; prayers.appendChild(el('p', { text: 'The prayers could not be loaded. Please try again.' })); } });
+	}
+	function prayerRow(it, svc, r, c, switches, changed) {
+		if (it.key === 'rule') {
+			var p = svc.portions.filter(function (x) { return x.key === it.portion; })[0];
+			var s = r.services[svc.key] || (r.services[svc.key] = { keep: true, portions: {} });
+			var v = s.portions[p.key] || (s.portions[p.key] = { kathismas: p.kathismas.length ? p.kathismas[0] : 0, ladders: 0 });
+			return el('div', { class: 'pr-prayer is-rule' }, [el('strong', { text: 'Kathismas and Jesus Prayers' }), amounts(svc, p, v, changed)]);
+		}
+		var row = el('div', { class: 'pr-prayer' }), head = el('div', { class: 'pr-prayer-head' }), body = el('div', { class: 'pr-prayer-body' }), tag = el('span', { class: 'pr-card-sub' });
+		var drawn = false, open = el('button', { type: 'button', class: 'pr-prayer-name' + (it.kind === 'rubric' ? ' pr-red' : ''), 'aria-expanded': 'false', text: it.title });
+		body.hidden = true;
+		function mark() {
+			row.classList.toggle('is-off', !!(it.key && c.off[svc.key] && it.key in c.off[svc.key]));
+			tag.textContent = it.texts.some(function (t) { return wordsFor(c, svc.key, t.w); }) ? 'your words' : '';
+		}
+		open.addEventListener('click', function () {
+			body.hidden = !body.hidden; open.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+			if (!drawn) { drawn = true; it.texts.forEach(function (t) { body.appendChild(prayerWords(t, it, svc, c, function () { mark(); changed(); })); }); }
+		});
+		head.appendChild(el('span', { class: 'pr-prayer-title' }, [open, it.note ? el('span', { class: 'pr-note', text: it.note }) : null]));
+		head.appendChild(tag);
+		if (it.key) {
+			var sw = toggle(!(c.off[svc.key] && it.key in c.off[svc.key]), function (on) { set(on); changed(); }, '', 'Say: ' + it.title), box = sw.querySelector('input');
+			var set = function (on) {
+				var off = c.off[svc.key] || (c.off[svc.key] = {});
+				if (on) { delete off[it.key]; } else { off[it.key] = it.title.length > 80 ? it.title.slice(0, 77) + '…' : it.title; }
+				if (!Object.keys(off).length) { delete c.off[svc.key]; }
+				box.checked = on; mark();
+			};
+			switches.push(set);
+			head.appendChild(sw);
+		}
+		row.appendChild(head); row.appendChild(body); mark();
+		return row;
+	}
+	/** One prayer opened: its words, and a box to change them. */
+	function prayerWords(t, it, svc, c, changed) {
+		var box = el('div', { class: 'pr-words' }), book = el('div'), marks;
+		book.innerHTML = t.html; marks = marksIn(book);
+		function view() {
+			var own = wordsFor(c, svc.key, t.w), text = el('div', { class: 'prayer-rule-reading pr-own-words' });
+			box.innerHTML = '';
+			if (it.texts.length > 1) { box.appendChild(el('p', { class: 'pr-note', text: t.title })); }
+			if (own) { paragraphs(own.t, marks).forEach(function (p) { text.appendChild(p); }); } else { text.innerHTML = t.html; }
+			box.appendChild(text);
+			if (!t.w) { box.appendChild(el('p', { class: 'pr-note', text: 'The words of the psalms are those of the translation chosen.' })); return; }
+			var kids = [el('button', { type: 'button', class: 'pr-tool', text: 'Change the words', on: { click: function () { edit(own); } } })];
+			if (own) { kids.push(' ', el('button', { type: 'button', class: 'pr-link', text: 'Go back to the book’s words', on: { click: function () { delete c.words[svc.key + '/' + t.w]; delete c.words[t.w]; view(); changed(); } } })); }
+			box.appendChild(el('p', {}, kids));
+		}
+		function edit(own) {
+			var area = el('textarea', { class: 'pr-words-edit', 'aria-label': t.title }), only = !!c.words[svc.key + '/' + t.w];
+			area.value = own ? own.t : toText(book);
+			area.rows = Math.min(18, Math.max(4, Math.round(area.value.length / 55) + (area.value.match(/\n/g) || []).length));
+			var toks = Object.keys(marks);
+			box.innerHTML = '';
+			box.appendChild(area);
+			box.appendChild(el('p', { class: 'pr-note', text: 'Leave an empty line between paragraphs. Words in (parentheses) or {braces} are shown in red; a paragraph that begins with ! is an instruction, all in red.' }));
+			if (toks.length) {
+				box.appendChild(el('p', { class: 'pr-note', text: 'Words in [square brackets] are filled in by the day. Today: ' + toks.map(function (k) { var s = marks[k][0].textContent.trim().replace(/\s+/g, ' '); return k + ' is ' + (s ? '“' + (s.length > 60 ? s.slice(0, 57) + '…' : s) + '”' : 'nothing'); }).join('; ') + '.' }));
+			}
+			box.appendChild(toggle(!only, function (on) { only = !on; }, 'In every service where this prayer is said', 'In every service where this prayer is said'));
+			box.appendChild(el('p', {}, [
+				el('button', { type: 'button', class: 'pr-primary', text: 'Save these words', on: { click: function () {
+					var text = area.value.replace(/\r\n?/g, '\n').trim();
+					if (!text) { area.focus(); return; }
+					delete c.words[svc.key + '/' + t.w];
+					if (!only) { delete c.words[t.w]; }
+					if (text !== toText(book)) { c.words[(only ? svc.key + '/' : '') + t.w] = { t: text, n: t.title.length > 80 ? t.title.slice(0, 77) + '…' : t.title }; }
+					view(); changed();
+				} } }), ' ',
+				el('button', { type: 'button', class: 'pr-link', text: 'Cancel', on: { click: view } })
+			]));
+			area.focus();
+		}
+		view();
+		return box;
+	}
+
 	/** Scripture reading: the translations, and for each section chapters, how often, and where it has got to. */
 	function drawReadingPanel() {
 		var has = (C.bibles || []).length > 0;
@@ -653,7 +1014,7 @@
 		if (!has) { return; }
 		var r = R(), rd = readingOf(r);
 		function changed() { saveSettings(); drawSettings(); drawTabs(); if (UI.service === 'reading') { show(); } }
-		readingPanel.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Read the Gospel, the Apostle and the Old Testament in order, as many chapters as you choose and as often as suits you. Each section goes on from where it stopped, and begins again at the end.' + (V.key ? '' : ' These settings are kept only in this browser.') }));
+		readingPanel.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Read the Gospel, the Apostle and the Old Testament in order, as many chapters as you choose and as often as suits you. Each section goes on from where it stopped, and begins again at the end.' + (V.key ? '' : ' ' + whereKept()) }));
 		readingPanel.appendChild(setHead('Translations'));
 		var trow = el('div', { class: 'pr-card-row' });
 		if (bibles('nt').length) { trow.appendChild(fld('New Testament', select(bibles('nt').map(function (b) { return [b.id, b.name]; }), rd.nt, function (x) { rd.nt = x; changed(); }))); }
@@ -870,7 +1231,7 @@
 		var lines = [];
 		lines.push(st.full + ' of ' + st.days + ' days with every service of ' + (ctx.own ? 'your' : 'the') + ' rule kept.');
 		if (st.kathismas) { lines.push(st.kathismas + ' kathismas read (' + (Math.round(st.kathismas / 2) / 10) + ' times the whole Psalter).'); }
-		if (st.ladders) { lines.push(half(st.ladders) + ' ladders of the Jesus Prayer (' + Math.round(st.ladders * 100).toLocaleString() + ' prayers).'); }
+		if (st.ladders) { var lp = Math.round(st.ladders * 100); lines.push(lp % 50 ? ladderText(st.ladders) + '.' : half(lp / 100) + ' ladders of the Jesus Prayer (' + lp.toLocaleString() + ' prayers).'); }
 		if (rs.chapters) {
 			lines.push(rs.chapters + (rs.chapters === 1 ? ' chapter' : ' chapters') + ' of Scripture read (' + SECTIONS.filter(function (sec) { return rs.bySec[sec.key]; }).map(function (sec) { return sec.name.replace(/^The /, '') + ' ' + rs.bySec[sec.key]; }).join(', ') + ').');
 		}
@@ -1108,7 +1469,7 @@
 			if (m.body.text) { item.appendChild(el('p', { text: curly(m.body.text) })); }
 			if (m.body.type === 'suggest') {
 				item.appendChild(el('p', { class: 'pr-msg-head', text: 'Suggested changes to the rule:' }));
-				item.appendChild(el('ul', {}, describeChanges(m.body.changes, m.id in answered ? null : (o.mine ? V.rule : (theirs && theirs.rule))).map(function (x) { return el('li', { text: x }); })));
+				item.appendChild(el('ul', {}, describeChanges(m.body.changes, m.id in answered ? null : (o.mine ? V.rule : (theirs && theirs.rule))).map(function (x) { return el('li', {}, [x]); })));
 				if (m.id in answered) { item.appendChild(el('p', { class: 'pr-note', text: answered[m.id] ? 'Accepted.' : 'Declined.' })); }
 				else if (o.mine) {
 					item.appendChild(el('p', {}, [
@@ -1144,21 +1505,17 @@
 			var svc = rule.services[s.key];
 			if (svc && svc.keep === false) { ul.appendChild(el('li', { text: s.name + ': not kept' })); return; }
 			var parts = s.portions.map(function (p) { var v = (svc && svc.portions[p.key]) || { kathismas: 0, ladders: 0 }; return (s.portions.length > 1 && p.name !== s.name ? p.name + ' ' : '') + portionText(v); });
-			ul.appendChild(el('li', { text: s.name + ': ' + parts.join('; ') }));
+			var cu = customText(rule.custom, s.key);
+			ul.appendChild(el('li', { text: s.name + ': ' + parts.join('; ') + (cu ? '; ' + cu : '') }));
 		});
 		return ul;
-	}
-	/** The amounts a portion offers: ladders, or for the Cell Rule the book's forms (and an earlier choice kept). */
-	function ladderChoices(p, current) {
-		var l = [[0, p.forms ? 'none (kathismas only)' : 'none']].concat(p.forms ? p.forms.map(function (f) { return [f[0], f[1]]; }) : p.ladders.map(function (n) { return [n, half(n)]; }));
-		if (current && !l.some(function (o) { return o[0] === current; })) { l.push([current, half(current) + (current > 1 ? ' ladders' : ' ladder') + (p.forms ? ' (an earlier choice)' : '')]); }
-		return l;
 	}
 	function portionText(v) {
 		var a = [];
 		if (v.kathismas) { a.push(v.kathismas + (v.kathismas === 1 ? ' kathisma' : ' kathismas')); }
-		if (v.ladders) { a.push(half(v.ladders) + (v.ladders > 1 ? ' ladders' : ' ladder')); }
-		return a.length ? a.join(' and ') : 'nothing chosen';
+		if (v.ladders) { a.push(ladderText(v.ladders)); }
+		if (v.ladders && v.gb !== undefined) { a.push(v.gb + ' to the God-bearer'); }
+		return a.length ? a.join(' and ') : 'no kathismas or Jesus Prayers';
 	}
 	/** changes: { services: { key: { keep, portions: { pkey: { kathismas, ladders } } } }, reading: { section: { per, freq, wd } } } */
 	function describeChanges(changes, rule) {
@@ -1179,6 +1536,7 @@
 				out.push(s.name + (s.portions.length > 1 && p && p.name !== s.name ? ' (' + p.name + ')' : '') + ': ' + portionText(c.portions[pk]) + (was ? ' (now ' + portionText(was) + ')' : ''));
 			});
 		});
+		out = out.concat(describeCustom(changes && changes.custom));
 		return out.length ? out : ['(no changes)'];
 	}
 	function applyChanges(rule, changes) {
@@ -1197,13 +1555,14 @@
 			var c = changes.services[key];
 			rule.services[key] = rule.services[key] || { keep: true, portions: {} };
 			if (typeof c.keep === 'boolean') { rule.services[key].keep = c.keep; }
-			Object.keys(c.portions || {}).forEach(function (pk) { rule.services[key].portions[pk] = { kathismas: +c.portions[pk].kathismas || 0, ladders: +c.portions[pk].ladders || 0 }; });
+			Object.keys(c.portions || {}).forEach(function (pk) { rule.services[key].portions[pk] = { kathismas: +c.portions[pk].kathismas || 0, ladders: +c.portions[pk].ladders || 0 }; if (c.portions[pk].gb !== undefined) { rule.services[key].portions[pk].gb = +c.portions[pk].gb || 0; } });
 		});
+		if (changes && changes.custom) { rule.custom = applyCustom(rule.custom, changes.custom); }
 	}
 
 	/** The nastavnik's form: the member's rule, to change and send as a suggestion. */
 	function suggestForm(rule, send) {
-		var draft = JSON.parse(JSON.stringify(rule.services)), box = el('details', { class: 'pr-suggest' });
+		var draft = JSON.parse(JSON.stringify(rule.services)), whole = { services: draft, custom: customOf({ custom: JSON.parse(JSON.stringify(rule.custom || {})) }), translation: rule.translation }, box = el('details', { class: 'pr-suggest' });
 		box.appendChild(el('summary', { text: 'Suggest a change to the rule' }));
 		var t = el('table');
 		C.services.forEach(function (s) {
@@ -1213,14 +1572,12 @@
 			t.appendChild(el('tr', {}, [el('th', { colspan: '3' }, [el('label', {}, [cb, ' ', el('strong', { text: s.name })])])]));
 			s.portions.forEach(function (p) {
 				var v = svc.portions[p.key] || (svc.portions[p.key] = { kathismas: 0, ladders: 0 });
-				var k = [[0, 'none']].concat(p.kathismas.map(function (n) { return [n, n]; })), l = ladderChoices(p, v.ladders);
-				if (v.kathismas && !p.kathismas.some(function (n) { return n === v.kathismas; })) { k.push([v.kathismas, v.kathismas]); }
-				t.appendChild(el('tr', {}, [
-					el('td', { text: s.portions.length > 1 ? p.name : '' }),
-					el('td', {}, ['kathismas ', select(k, v.kathismas, function (x) { v.kathismas = +x; })]),
-					el('td', {}, [p.forms ? 'Jesus Prayers ' : 'ladders ', select(l, v.ladders, function (x) { v.ladders = +x; })])
-				]));
+				t.appendChild(el('tr', {}, [el('td', { colspan: '3' }, [amounts(s, p, v, function () {})])]));
 			});
+			var told = el('span', { class: 'pr-note', text: customText(whole.custom, s.key) });
+			t.appendChild(el('tr', {}, [el('td', { colspan: '3' }, [
+				el('button', { type: 'button', class: 'pr-link', text: 'Choose the prayers', on: { click: function () { openPrayers(s.key, { rule: whole, changed: function () { told.textContent = customText(whole.custom, s.key); } }); } } }), ' ', told
+			])]));
 		});
 		box.appendChild(t);
 		var rdraft = null;
@@ -1248,7 +1605,7 @@
 				if ((a.keep !== false) !== (b.keep !== false)) { c.keep = b.keep !== false; }
 				s.portions.forEach(function (p) {
 					var x = a.portions[p.key] || { kathismas: 0, ladders: 0 }, y = b.portions[p.key];
-					if (y && (x.kathismas !== y.kathismas || x.ladders !== y.ladders)) { c.portions = c.portions || {}; c.portions[p.key] = { kathismas: y.kathismas, ladders: y.ladders }; }
+					if (y && (x.kathismas !== y.kathismas || x.ladders !== y.ladders || x.gb !== y.gb)) { c.portions = c.portions || {}; c.portions[p.key] = { kathismas: y.kathismas, ladders: y.ladders }; if (y.gb !== undefined) { c.portions[p.key].gb = y.gb; } }
 				});
 				if (Object.keys(c).length) { changes.services[s.key] = c; }
 			});
@@ -1259,7 +1616,9 @@
 					if (a.per !== b.per || a.freq !== b.freq || (b.freq === 'weekday' && a.wd !== b.wd)) { changes.reading = changes.reading || {}; changes.reading[sec.key] = { per: b.per, freq: b.freq, wd: b.wd }; }
 				});
 			}
-			if (!Object.keys(changes.services).length && !changes.reading) { status('Nothing has been changed.', true); return; }
+			var cc = diffCustom(rule.custom, whole.custom);
+			if (cc) { changes.custom = cc; }
+			if (!Object.keys(changes.services).length && !changes.reading && !cc) { status('Nothing has been changed.', true); return; }
 			send({ type: 'suggest', changes: changes, text: why.value.trim() });
 		} } })]));
 		return box;
@@ -1277,6 +1636,7 @@
 		svc.portions.forEach(function (x, i) {
 			var v = portionOf(svc.key, x.key);
 			p[x.key] = { kathismas: v.kathismas, ladders: v.ladders };
+			if (v.gb !== undefined) { p[x.key].gb = v.gb; }
 			if (i === 0) { p[x.key].start = start; }
 			total += v.kathismas; ladders += v.ladders;
 		});
@@ -1284,12 +1644,12 @@
 		fetch(C.rest + svc.key + '/reading', {
 			method: 'POST', credentials: 'same-origin',
 			headers: jsonHeaders(),
-			body: JSON.stringify({ date: UI.day, translation: r.translation, verses: r.verses ? 1 : 0, lines: r.lines ? 1 : 0, p: p, troparia: r.troparia ? 1 : 0, bedtime: svc.key === 'cell-rule' && r.services[svc.key] && r.services[svc.key].bedtime ? 1 : 0 })
+			body: JSON.stringify({ marks: 1, date: UI.day, translation: r.translation, verses: r.verses ? 1 : 0, lines: r.lines ? 1 : 0, p: p, troparia: r.troparia ? 1 : 0, bedtime: svc.key === 'cell-rule' && r.services[svc.key] && r.services[svc.key].bedtime ? 1 : 0 })
 		}).then(function (res) { if (!res.ok) { throw res; } return res.json(); }).then(function (data) {
 			if (mine !== req) { return; }
 			out.innerHTML = data.day_html;
 			out.appendChild(el('h2', { class: 'pr-service-title', text: svc.name }));
-			out.insertAdjacentHTML('beforeend', data.html);
+			out.appendChild(inOwnWords(data.html, svc.key, R().custom));
 			shown = { day: UI.day, service: svc.key, start: start, total: total, ladders: ladders };
 			openings(UI.from);
 			out.appendChild(el('div', { class: 'pr-done' }, finishControls()));
@@ -1529,7 +1889,7 @@
 		if (e && e.kept) {
 			var undo = el('button', { type: 'button', class: 'pr-link', text: 'Undo' });
 			undo.addEventListener('click', function () { setKept(false); });
-			var keptKids = [el('p', { class: 'pr-kept' }, ['✓ ' + name + ' kept' + (e.k && e.k.length ? ' (kathismas ' + e.k.join(', ') + ')' : '') + (e.ladders ? (e.k && e.k.length ? ' and ' : ' (') + half(e.ladders) + ' ladders' + (e.k && e.k.length ? '' : ')') : '') + (e.corrected ? ', corrected later' : '') + '. ', undo])];
+			var keptKids = [el('p', { class: 'pr-kept' }, ['✓ ' + name + ' kept' + (e.k && e.k.length ? ' (kathismas ' + e.k.join(', ') + ')' : '') + (e.ladders ? (e.k && e.k.length ? ' and ' : ' (') + ladderText(e.ladders) + (e.k && e.k.length ? '' : ')') : '') + (e.corrected ? ', corrected later' : '') + '. ', undo])];
 			if (after) { keptKids.push(el('p', {}, [el('button', { type: 'button', class: 'pr-primary', text: 'Continue to ' + after.label + ' ›', on: { click: function () { goTo(after); } } })])); }
 			return keptKids;
 		}
@@ -1557,7 +1917,7 @@
 		if (e && e.kept) {
 			var undo = el('button', { type: 'button', class: 'pr-link', text: 'Undo' });
 			undo.addEventListener('click', function () { setKept(false); });
-			return [el('p', { class: 'pr-kept' }, ['✓ ' + name + ' kept' + (e.k && e.k.length ? ' (kathismas ' + e.k.join(', ') + ')' : '') + (e.ladders ? (e.k && e.k.length ? ' and ' : ' (') + half(e.ladders) + ' ladders' + (e.k && e.k.length ? '' : ')') : '') + (e.corrected ? ', corrected later' : '') + '. ', undo]), el('p', {}, [later])];
+			return [el('p', { class: 'pr-kept' }, ['✓ ' + name + ' kept' + (e.k && e.k.length ? ' (kathismas ' + e.k.join(', ') + ')' : '') + (e.ladders ? (e.k && e.k.length ? ' and ' : ' (') + ladderText(e.ladders) + (e.k && e.k.length ? '' : ')') : '') + (e.corrected ? ', corrected later' : '') + '. ', undo]), el('p', {}, [later])];
 		}
 		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept' });
 		mark.addEventListener('click', function () { setKept(true); });
@@ -1598,5 +1958,9 @@
 		if (!SH.open && !sharing.contains(document.activeElement)) { drawSharing(); }
 	}, 120000);
 
-	loadVault().then(redraw, function () { redraw(); status('Your private rule could not be loaded.', true); });
+	loadVault().then(function () {
+		redraw();
+		// The first visit after logging in: what was set in this browser goes to the account.
+		try { if (inAccount() && !A.v && localStorage.getItem(LOCAL)) { saveAccount(); } } catch (e) {}
+	}, function () { redraw(); status('Your private rule could not be loaded.', true); });
 })();

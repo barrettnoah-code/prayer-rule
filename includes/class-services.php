@@ -119,6 +119,7 @@ class Services {
 							/* translators: %d: number of Jesus Prayers */
 							sprintf( 6 === $n ? __( '%d (the full rule)', 'prayer-rule' ) : __( '%d', 'prayer-rule' ), $f[1] ),
 							self::cell_form_label( $n ),
+							$f[2],
 						);
 					}
 				}
@@ -197,6 +198,11 @@ class Services {
 
 	/** Ladders as words: 2.5 => "2½ ladders (250 Jesus Prayers)". */
 	public static function ladders_label( $ladders ) {
+		$prayers = (int) round( $ladders * 100 );
+		if ( $prayers % 50 ) {                            // a number of one's own
+			/* translators: %d: number of prayers */
+			return sprintf( _n( '%d Jesus Prayer', '%d Jesus Prayers', $prayers, 'prayer-rule' ), $prayers );
+		}
 		$whole = floor( $ladders );
 		$half  = ( $ladders - $whole ) >= 0.5;
 		$count = ( $whole ? (string) (int) $whole : '' ) . ( $half ? '½' : '' );
