@@ -8,51 +8,82 @@
 	var cfg = window.prbBible;
 	if ( ! cfg || ! window.fetch ) return;
 	var W = cfg.words;
-	var user = +cfg.user, kept = cfg.read || { round: 0, ids: [] };
-	var LIST = 'prbBibleRead', WAIT = 'prbBibleWaiting-' + user, memo = {}, sending = false, undo = null;
+	var user = +cfg.user, P = window.prayerRulePeople || {};
+	var LIST = 'prbBibleRead', memo = {}, undo = null, all = {};
+
+	/* Whose list: the visitor's or member's own (''), or a child's (people.js). kept is what the site has. */
+	function state( id ) {
+		return all[ id ] = all[ id ] || { id: id, wait: 'prbBibleWaiting-' + ( id ? 'c' + id : user ), kept: ! id && cfg.read || { round: 0, ids: [] }, ready: ! id, sending: false };
+	}
+	var S = state( P.id ? P.id() : '' );
+	function forWhom() { return S.id && P.forWhom ? P.forWhom() : ''; }
 
 	function read( k, none ) { try { return JSON.parse( localStorage.getItem( k ) ) || memo[ k ] || none; } catch ( e ) { return memo[ k ] || none; } }
 	function write( k, v ) { memo[ k ] = v; try { if ( v ) localStorage.setItem( k, JSON.stringify( v ) ); else localStorage.removeItem( k ); } catch ( e ) { /* private window */ } }
 	function without( list, gone ) { var g = new Set( gone ); return list.filter( function ( x ) { return ! g.has( x ); } ); }
-	function waiting() { var w = read( WAIT, {} ); return { add: w.add || [], remove: w.remove || [], restart: w.restart == null ? null : w.restart }; }
+	function waiting( s ) { var w = read( s.wait, {} ); return { add: w.add || [], remove: w.remove || [], restart: w.restart == null ? null : w.restart }; }
 
 	/** The places read, as a Set. */
 	function places() {
-		if ( ! user ) return new Set( read( LIST, [] ) );
-		var w = waiting();
-		return new Set( without( ( w.restart === kept.round ? [] : kept.ids ).concat( w.add ), w.remove ) );
+		if ( ! user && ! S.id ) return new Set( read( LIST, [] ) );
+		var w = waiting( S );
+		return new Set( without( ( w.restart === S.kept.round ? [] : S.kept.ids ).concat( w.add ), w.remove ) );
 	}
 
 	function change( add, remove, restart ) {
-		if ( ! user ) {
+		if ( ! S.ready ) return;
+		if ( ! user && ! S.id ) {
 			write( LIST, restart ? null : without( Array.from( places() ), add.concat( remove ) ).concat( add ) );
 		} else {
-			var w = restart ? { add: [], remove: [], restart: kept.round } : waiting();
+			var w = restart ? { add: [], remove: [], restart: S.kept.round } : waiting( S );
 			w.add = without( w.add, add.concat( remove ) ).concat( add );
 			w.remove = without( w.remove, add.concat( remove ) ).concat( remove );
-			write( WAIT, w );
-			send();
+			write( S.wait, w );
+			send( S );
 		}
 		drawAll();
 	}
 
-	function send() {
-		var w = waiting();
-		if ( sending || ( ! w.add.length && ! w.remove.length && w.restart === null ) ) return;
-		sending = true;                                       // one at a time, so that they arrive in order
-		fetch( cfg.rest + 'read', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce }, body: JSON.stringify( w ) } )
-			.then( function ( r ) { if ( ! r.ok ) throw new Error( r.status ); return r.json(); } )
-			.then( function ( r ) {
-				var now = waiting();                              // more may have been marked meanwhile
-				kept = r;
-				now.add = without( now.add, w.add );
-				now.remove = without( now.remove, w.remove );
-				if ( now.restart === w.restart ) now.restart = null;
-				write( WAIT, now.add.length || now.remove.length || now.restart !== null ? now : null );
-				sending = false;
-				drawAll();
-				send();
-			} ).catch( function () { sending = false; /* it waits for the next page */ } );
+	/** The list at the site, of the member or of a child: read, or changed. */
+	function call( s, body ) {
+		var url = cfg.rest + 'read', o = { credentials: 'same-origin', cache: 'no-store', headers: P.headers ? P.headers( cfg.nonce ) : { 'X-WP-Nonce': cfg.nonce } };
+		var child = s.id && ! P.kid ? s.id : null;
+		if ( body ) {
+			o.method = 'POST'; o.headers[ 'Content-Type' ] = 'application/json';
+			o.body = JSON.stringify( child ? Object.assign( { child: child }, body ) : body );
+		} else if ( child ) url += ( url.indexOf( '?' ) < 0 ? '?' : '&' ) + 'child=' + child;
+		return fetch( url, o ).then( function ( r ) { if ( ! r.ok ) throw r; return r.json(); } );
+	}
+
+	function send( s ) {
+		var w = waiting( s );
+		if ( s.sending || ( ! w.add.length && ! w.remove.length && w.restart === null ) ) return;
+		s.sending = true;                                     // one at a time, so that they arrive in order
+		call( s, w ).then( function ( r ) {
+			var now = waiting( s );                               // more may have been marked meanwhile
+			s.kept = r;
+			now.add = without( now.add, w.add );
+			now.remove = without( now.remove, w.remove );
+			if ( now.restart === w.restart ) now.restart = null;
+			write( s.wait, now.add.length || now.remove.length || now.restart !== null ? now : null );
+			s.sending = false;
+			if ( s === S ) drawAll();
+			send( s );
+		} ).catch( function () { s.sending = false; /* it waits for the next page */ } );
+	}
+
+	/** Another profile is shown, or this one comes from the site for the first time. */
+	function open() {
+		var s = S = state( P.id ? P.id() : '' );
+		undo = null;
+		drawAll();
+		if ( ! s.id ) return;
+		call( s ).then( function ( r ) {
+			if ( ! s.sending ) s.kept = r;
+			s.ready = true;
+			send( s );
+			if ( s === S ) drawAll();
+		} ).catch( function ( r ) { if ( s === S && ! s.ready && P.failed ) P.failed( r ); } );
 	}
 
 	/* ── counting ─────────────────────────────────────────────────────────── */
@@ -138,6 +169,11 @@
 	function draw( root ) {
 		var set = places(), all = count( root, set );
 		if ( ! all ) return;
+		if ( ! S.ready ) {                                    // a child's list is on its way: nothing is said of what is read, and nothing can be marked
+			root.querySelectorAll( '[data-prb-whole], [data-prb-book], [data-prb-mark], [data-prb-tally], .prb-count' ).forEach( function ( box ) { box.replaceChildren(); } );
+			root.querySelectorAll( '.is-read' ).forEach( function ( a ) { a.classList.remove( 'is-read' ); } );
+			return;
+		}
 		root.querySelectorAll( '[data-prb-whole]' ).forEach( function ( box ) { whole( box, all, set ); } );
 		root.querySelectorAll( '[data-prb-tally]' ).forEach( function ( s ) {
 			var p = all.parts[ s.dataset.prbTally ];
@@ -161,7 +197,7 @@
 			b.list.forEach( function ( c ) { of( all.key, code, c ).forEach( function ( p ) { if ( ! set.has( p ) ) left.push( p ); } ); } );
 			fill( box, [
 				el( 'span', 'prb-tally', b.done === b.n ? say( W.all, b.done, b.n ) : say( W.some, b.done, b.n ) ),
-				left.length ? button( 'prb-link', W.book, 'book', function () { undo = { code: code, ids: left }; change( left, [] ); } )
+				left.length ? button( 'prb-link', W.book + forWhom(), 'book', function () { undo = { code: code, ids: left }; change( left, [] ); } )
 					: undo && undo.code === code ? button( 'prb-link', W.undo, 'undo', function () { var ids = undo.ids; undo = null; change( [], ids ); } ) : null,
 				meter( b.done, b.n )
 			] );
@@ -171,7 +207,7 @@
 			var yes = has( set, all.key, at[ 0 ], at[ 1 ] ), end = el( 'p', 'prb-progress' );
 			if ( yes && all.done === all.n ) whole( end, all, set ); else end = null;
 			fill( box, [
-				yes ? el( 'span', 'prb-is-read', '✓ ' + W.read ) : button( 'prb-mark-btn', W.mark, 'mark', function () { change( ids, [] ); } ),
+				yes ? el( 'span', 'prb-is-read', '✓ ' + W.read ) : button( 'prb-mark-btn', W.mark + forWhom(), 'mark', function () { change( ids, [] ); } ),
 				yes ? button( 'prb-link', W.undo, 'undo', function () { change( [], ids ); } ) : null,
 				b && b.n > 1 ? el( 'span', 'prb-tally', say( W.inbook, b.done, b.n, b.name ) ) : null,
 				end
@@ -180,11 +216,23 @@
 	}
 	function drawAll() { document.querySelectorAll( '.pr-bible[data-prb]' ).forEach( draw ); }
 
-	if ( user ) {
-		var before = read( LIST, [] );                        // read here before logging in
-		if ( before.length ) { write( LIST, null ); change( before, [] ); } else send();
+	if ( user && ! P.kid ) {
+		var own = state( '' ), before = read( LIST, [] );      // read here before logging in: the member's own
+		if ( before.length ) {
+			var w = waiting( own );
+			w.add = without( w.add, before ).concat( before ); w.remove = without( w.remove, before );
+			write( LIST, null ); write( own.wait, w );
+		}
+		send( own );
 	}
-	window.addEventListener( 'storage', function ( e ) { if ( e.key === LIST || e.key === WAIT ) drawAll(); } );   // another tab
+	if ( P.strip ) {
+		var reader = document.querySelector( '.pr-bible[data-prb]' );
+		if ( reader ) reader.parentNode.insertBefore( P.strip( 'Bible reading' ), reader );
+		document.addEventListener( 'prayer-rule-person', open );
+		if ( S.id ) open();
+	}
+	document.addEventListener( 'visibilitychange', function () { if ( ! document.hidden && S.id ) open(); } );      // the child or the parent may have marked something
+	window.addEventListener( 'storage', function ( e ) { if ( e.key === LIST || e.key === S.wait ) drawAll(); } );   // another tab
 
 	window.prbProgress = { draw: draw };
 } )();

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Prayer Rule
  * Description:       A private prayer rule for members: the daily cycle kept by kathismas and Jesus Prayers, a built-in Psalter, an encrypted record of what was kept, and the whole Bible to read on the site.
- * Version:           1.11.0
+ * Version:           1.12.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            The Old Believers
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PRAYER_RULE_VERSION', '1.11.0' );
+define( 'PRAYER_RULE_VERSION', '1.12.0' );
 define( 'PRAYER_RULE_FILE', __FILE__ );
 define( 'PRAYER_RULE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PRAYER_RULE_URL', plugin_dir_url( __FILE__ ) );
@@ -47,6 +47,7 @@ require_once PRAYER_RULE_DIR . 'includes/class-reader.php';
 require_once PRAYER_RULE_DIR . 'includes/class-vault.php';
 require_once PRAYER_RULE_DIR . 'includes/class-choices.php';
 require_once PRAYER_RULE_DIR . 'includes/class-children.php';
+require_once PRAYER_RULE_DIR . 'includes/class-people.php';
 require_once PRAYER_RULE_DIR . 'includes/class-sharing.php';
 require_once PRAYER_RULE_DIR . 'includes/class-admin.php';
 require_once PRAYER_RULE_DIR . 'includes/class-editor.php';
@@ -91,4 +92,9 @@ if ( is_admin() ) {
 	PrayerRule\Orders::boot_admin();
 	PrayerRule\Texts::boot_admin();
 	PrayerRule\Editor::boot();
+}
+
+/** For another plugin's page that shows the progress of whoever is chosen (includes/class-people.php). Returns the script's handle. */
+function prayer_rule_people_enqueue() {
+	return PrayerRule\People::enqueue();
 }

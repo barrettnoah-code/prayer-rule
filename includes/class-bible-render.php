@@ -54,7 +54,7 @@ class BibleRender {
 	}
 
 	/** A translation's books by section (the KJV's Apocrypha apart): section => array( heading, books ). */
-	private static function sections( $t ) {
+	public static function sections( $t ) {
 		$sections = array(
 			'ot'      => array( __( 'Old Testament', 'prayer-rule' ), array() ),
 			'deutero' => array( BibleMap::DEUTERO_HEADING[ $t ] ?? '', array() ),

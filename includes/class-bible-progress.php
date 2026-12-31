@@ -136,11 +136,31 @@ class BibleProgress {
 
 	/** array( round => how many times it was begun again, ids => the places read ). */
 	public static function get( $user_id ) {
-		$p = get_user_meta( $user_id, self::META, true );
-		return array(
-			'round' => (int) ( $p['round'] ?? 0 ),
-			'ids'   => array_values( array_filter( (array) ( $p['ids'] ?? array() ), 'is_string' ) ),
-		);
+		return self::clean( get_user_meta( $user_id, self::META, true ) );
+	}
+
+	/** How much of the first Bible (the King James) is read: chapters, and the books begun. Its Apocrypha is counted apart, as in the reader. */
+	public static function summary( array $ids ) {
+		$out = array( 'done' => 0, 'n' => 0, 'books' => array(), 'url' => BiblePages::url() );
+		$has = array_flip( array_filter( $ids, 'is_string' ) );
+		$t   = BibleMap::translations()[0]['id'] ?? '';
+		foreach ( $t ? BibleRender::sections( $t ) : array() as $part => $s ) {
+			foreach ( $s[1] as $b ) {
+				$chapters = BibleMap::chapters( $t, $b );
+				$done     = 0;
+				foreach ( $chapters as $c ) {
+					$done += array_diff_key( array_flip( self::places( $t, $b['code'], $c ) ), $has ) ? 0 : 1;
+				}
+				if ( 'deutero' !== $part ) {
+					$out['n']    += count( $chapters );
+					$out['done'] += $done;
+				}
+				if ( $done ) {
+					$out['books'][] = array( 'name' => $b['name'], 'done' => $done, 'n' => count( $chapters ) );
+				}
+			}
+		}
+		return $out;
 	}
 
 	/** The real places among what a browser sent. */
@@ -173,13 +193,51 @@ class BibleProgress {
 		$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) );       // two tabs or devices at once
 		wp_cache_delete( $user_id, 'user_meta' );
 		$p = self::get( $user_id );
+		$p = self::apply( $p, $add, $remove, $restart );
+		update_user_meta( $user_id, self::META, $p );
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		return $p;
+	}
+
+	private static function apply( array $p, $add, $remove, $restart ) {
 		if ( null !== $restart && (int) $restart === $p['round'] ) {
 			$p = array( 'round' => $p['round'] + 1, 'ids' => array() );
 		}
 		$p['ids'] = array_values( array_diff( array_unique( array_merge( $p['ids'], self::valid( $add ) ) ), self::valid( $remove ) ) );
-		update_user_meta( $user_id, self::META, $p );
-		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 		return $p;
+	}
+
+	private static function clean( $p ) {
+		return array(
+			'round' => (int) ( $p['round'] ?? 0 ),
+			'ids'   => array_values( array_filter( (array) ( $p['ids'] ?? array() ), 'is_string' ) ),
+		);
+	}
+
+	/** Read or change the member's own, or a child's (Children::target). */
+	public static function rest( \WP_REST_Request $req ) {
+		$child = Children::target( $req );
+		if ( is_wp_error( $child ) ) {
+			return $child;
+		}
+		$user = get_current_user_id();
+		$read = 'GET' === $req->get_method();
+		if ( ! $child ) {
+			$p = $read ? self::get( $user ) : self::change( $user, $req['add'], $req['remove'], $req['restart'] );
+		} elseif ( $read ) {
+			$p = self::clean( Children::marks( $child, 'bible' ) );
+		} else {
+			$p = Children::change_marks(
+				$child,
+				'bible',
+				function ( $was ) use ( $req ) {
+					return self::apply( self::clean( $was ), $req['add'], $req['remove'], $req['restart'] );
+				}
+			);
+		}
+		$out = rest_ensure_response( $p );
+		$out->header( 'Cache-Control', 'no-store' );
+		return $out;
 	}
 
 	public static function rest_routes() {
@@ -187,12 +245,10 @@ class BibleProgress {
 			'prayer-rule/v1',
 			'/bible/read',
 			array(
-				'methods'             => 'POST',
-				'callback'            => function ( \WP_REST_Request $req ) {
-					return self::change( get_current_user_id(), $req['add'], $req['remove'], $req['restart'] );
-				},
+				'methods'             => 'GET, POST',
+				'callback'            => array( __CLASS__, 'rest' ),
 				'permission_callback' => function () {
-					return is_user_logged_in() && Access::can_read();
+					return ( is_user_logged_in() && Access::can_read() ) || Children::device();
 				},
 			)
 		);

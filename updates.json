@@ -1,5 +1,15 @@
 [
 	{
+		"id": "1.12.0-progress",
+		"pages": [ "rule", "bible" ],
+		"text": "Each child’s profile keeps the Bible chapters they have read and the commandments they have studied."
+	},
+	{
+		"id": "1.12.0-people",
+		"pages": [ "rule", "bible" ],
+		"text": "Parents switch between their own profile and each child’s by name, at the top of the page."
+	},
+	{
 		"id": "1.11.0-children",
 		"pages": [ "rule" ],
 		"text": "Parents can keep a rule and a record for each child under their own login."

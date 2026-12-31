@@ -29,19 +29,8 @@
 		return;
 	}
 
-	// A child's device, opened by a parent's link (#child=<id>.<token>.<key>, includes/class-children.php):
-	// the link is kept in this browser, and the page shows only that child's rule until it is left.
-	var CHILD = 'prayerRule.child', KID = (function () {
-		var is = /^(\d+)\.([\w-]{43})\.([\w-]{43})$/, m = /^#child=(.+)$/.exec(location.hash), x = null;
-		try {
-			if (m && is.test(m[1])) { localStorage.setItem(CHILD, m[1]); }
-			x = is.exec(localStorage.getItem(CHILD) || '');
-		} catch (e) {}
-		if (!x && m) { x = is.exec(m[1]); }                       // a browser that keeps nothing: for this visit
-		else if (m) { history.replaceState(null, '', location.pathname + location.search); }
-		return x && { id: x[1], token: x[2], key: x[3] };
-	})();
-	window.addEventListener('hashchange', function () { if (/^#child=/.test(location.hash)) { location.reload(); } });
+	// Whose profile: people.js, shared with the Bible reader and the commandments. KID: a child's device, opened by a parent's link.
+	var P = window.prayerRulePeople, KID = P.kid;
 	if (C.only) { if (!KID) { return; } root.innerHTML = ''; }
 
 	var ITER = 600000, LOCAL = 'prayerRule.reader', SESSION = 'prayerRule.key.' + C.user;
@@ -199,7 +188,7 @@
 		var salt = rand(16), k = await derive(secret, salt, ITER);
 		env['salt_' + which] = b64(salt); env['key_' + which] = await seal(k, V.raw, 'key_' + which); env.iter = ITER;
 	}
-	function lock() { K = null; ME = { rule: null, log: null }; V.key = null; V.raw = null; V.rule = null; V.log = null; V.priv = null; V.pub = ''; SH.mine = []; SH.withMe = []; SH.open = null; try { sessionStorage.removeItem(SESSION); localStorage.removeItem(KEEP); } catch (e) {} }
+	function lock() { P.learn(null); K = null; ME = { rule: null, log: null }; V.key = null; V.raw = null; V.rule = null; V.log = null; V.priv = null; V.pub = ''; SH.mine = []; SH.withMe = []; SH.open = null; try { sessionStorage.removeItem(SESSION); localStorage.removeItem(KEEP); } catch (e) {} }
 
 	/** Merge two records: every entry, the most recently edited one winning. */
 	function mergeLog(a, b) {
@@ -473,6 +462,7 @@
 	prayers.btn.addEventListener('click', function () { openPrayers(UI.service, null); });
 	var readingPanel = panel('pr-settings pr-reading-panel');
 	var record = panel('pr-record');
+	record.btn.addEventListener('click', function () { if (record.loadMore) { record.loadMore(); } });
 	var note = el('p', { class: 'pr-status', role: 'status' });
 	var out = el('div', { class: 'pr-out', 'aria-live': 'polite' });
 	var kidsPanel = panel('pr-settings pr-kids');
@@ -615,35 +605,48 @@
 
 	// ---- the parent: whose rule is shown
 
+	var going = 0;
 	async function showKid(id) {
+		var mine = ++going;
 		if (sharing.dlg.open) { sharing.dlg.close(); }
-		if (!id) { K = null; V.rule = ME.rule; V.log = ME.log; UI.from = null; redraw(); return true; }
+		if (!id) { K = null; V.rule = ME.rule; V.log = ME.log; UI.from = null; P.set(''); status(''); redraw(); return true; }
 		var c = ME.rule.children[id];
 		status('Opening…');
 		try {
 			var r = await kidApi('GET', kidUrl(id));
 			if (r.status !== 200) { throw r; }
 			var k = await kidFrom(id, await dataKey(unb64(c.k)), r.data);
+			if (mine !== going || !V.key) { return false; }           // another was chosen meanwhile, or the rule locked
 			k.name = c.n; K = k; V.rule = k.rule; V.log = k.log;
-			UI.from = null; status(''); redraw();
+			UI.from = null; status(''); P.set(id); redraw();
 			return true;
-		} catch (e) { status('The profile could not be opened. Please try again.', true); drawWhose(); return false; }
+		} catch (e) {
+			if (mine !== going) { return false; }
+			P.set(K ? K.id : ''); redraw();
+			status('The profile could not be opened. Please try again.', true);
+			return false;
+		}
 	}
+	// Chosen over the Bible reader or the commandments, or before this page was opened.
+	function follow() { if (V.key && !KID && P.id() !== (K ? K.id : '')) { showKid(P.id()); return true; } return false; }
+	document.addEventListener('prayer-rule-person', follow);
 	function kidList() { var all = (ME.rule && ME.rule.children) || {}; return Object.keys(all).map(function (id) { return { id: id, n: all[id].n, k: all[id].k, t: all[id].t }; }).sort(function (a, b) { return a.n.localeCompare(b.n); }); }
+	var whoStrip = P.strip('rule', { now: function () { return K ? K.id : ''; }, pick: showKid });
+	whoseBox.appendChild(whoStrip);
 	function drawWhose() {
-		whoseBox.innerHTML = '';
-		if (KID) { if (V.key) { whoseBox.appendChild(el('p', { class: 'pr-whose-name', text: whose(V.rule.name) + ' rule' })); } return; }
-		if (!V.key || !kidList().length) { return; }
-		whoseBox.appendChild(el('label', { class: 'pr-whose' }, [el('span', { text: 'Whose rule' }),
-			select([['', 'Mine']].concat(kidList().map(function (c) { return [c.id, c.n]; })), K ? K.id : '', function (id) { showKid(id); })]));
+		if (V.key && !KID) { P.learn(kidList()); } else if (V.key) { P.named(V.rule.name || ''); }
+		whoStrip.hidden = !V.key;
+		P.draw();
 	}
+	/** After "Mark Vespers as kept", when a parent marks it for a child. */
+	function forK() { return K && !KID ? ' for ' + K.name : ''; }
 
 	function kidLink(c) { return (C.page || location.href.split('#')[0]) + '#child=' + c.id + '.' + c.t + '.' + url64(unb64(c.k)); }
 	function drawKids() {
 		kidsPanel.innerHTML = '';
 		if (KID || !V.key) { panelShown(kidsPanel, false); return; }
 		panelShown(kidsPanel, true); panelTitle(kidsPanel, 'Children');
-		kidsPanel.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Each child has a rule and a record of their own, kept in your account. They need no email address or login. A child can read the services and mark them as kept; only you can change the rule. The profiles are encrypted, as your own rule is.' }));
+		kidsPanel.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Each child has a rule and a record of their own, kept in your account. They need no email address or login. A child can read the services and mark them as kept; only you can change the rule. The chapters they read in the Bible reader and the commandments they study are kept in their profile as well, and shown in their record. The name, the rule and the services kept are encrypted, as yours are.' }));
 		kidList().forEach(function (c) { kidsPanel.appendChild(kidCard(c)); });
 		var name = el('input', { type: 'text', maxlength: '60', 'aria-label': 'The child’s name' }), from = 'mine', msg = el('p', { class: 'pr-status', role: 'status' });
 		var add = el('button', { type: 'button', class: 'pr-primary', text: 'Add the profile' });
@@ -693,7 +696,7 @@
 			more.innerHTML = '';
 			var box = el('input', { type: 'text', readonly: 'readonly', class: 'pr-kid-link', 'aria-label': 'The link for ' + c.n, value: kidLink(c) });
 			box.addEventListener('focus', function () { box.select(); });
-			more.appendChild(el('p', { class: 'pr-note', text: 'Open this link once in the browser of ' + whose(c.n) + ' device. From then on the Daily Rule there is ' + whose(c.n) + ', without a login. Anyone who has the link can open the profile.' }));
+			more.appendChild(el('p', { class: 'pr-note', text: 'Open this link once in the browser of ' + whose(c.n) + ' device. From then on the Daily Rule, the Bible reader and the commandments there are ' + whose(c.n) + ', without a login. Anyone who has the link can open the profile.' }));
 			more.appendChild(el('p', {}, [box]));
 			more.appendChild(el('p', { class: 'pr-links' }, [
 				link('Copy the link', function (b) {
@@ -725,15 +728,15 @@
 		}
 		return el('div', { class: 'pr-card' }, [
 			el('div', { class: 'pr-card-head' }, [el('span', { class: 'pr-card-name', text: c.n }),
-				el('button', { type: 'button', class: 'pr-tool', text: 'Open the rule', on: { click: async function () { if (await showKid(c.id)) { kidsPanel.dlg.close(); } } } })]),
+				el('button', { type: 'button', class: 'pr-tool', text: 'Show', 'aria-label': 'Show ' + whose(c.n) + ' profile', on: { click: async function () { if (await showKid(c.id)) { kidsPanel.dlg.close(); } } } })]),
 			el('p', { class: 'pr-links' }, [
 				link('Link for ' + whose(c.n) + ' device', drawLink),
 				link('Hand over this device', function () {
 					more.innerHTML = '';
-					more.appendChild(el('p', { class: 'pr-note', text: 'The Daily Rule in this browser will show only ' + whose(c.n) + ' rule. Your own rule is locked, and opens again with your passphrase.' + (C.user ? ' You stay logged in to the site itself.' : '') }));
+					more.appendChild(el('p', { class: 'pr-note', text: 'The Daily Rule in this browser will show only ' + whose(c.n) + ' rule, and what is read or studied here is marked for ' + c.n + '. Your own rule is locked, and opens again with your passphrase.' + (C.user ? ' You stay logged in to the site itself.' : '') }));
 					more.appendChild(el('p', {}, [el('button', { type: 'button', class: 'pr-primary', text: 'Hand over', on: { click: async function () {
 						if (K && K.saving) { await K.saving; }
-						try { localStorage.setItem(CHILD, kidLink(c).split('#child=')[1]); } catch (e) { msg.textContent = 'This browser cannot keep the profile.'; return; }
+						try { P.handOver(kidLink(c).split('#child=')[1], c.n); } catch (e) { msg.textContent = 'This browser cannot keep the profile.'; return; }
 						lock(); location.reload();
 					} } })]));
 				}),
@@ -778,7 +781,7 @@
 	function leaveKid() {
 		return el('button', { type: 'button', class: 'pr-link', text: 'Stop showing it here', on: { click: function () {
 			if (this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = 'Click again: to open it here later you will need the parent’s link'; return; }
-			try { localStorage.removeItem(CHILD); } catch (e) {}
+			P.leave();
 			location.reload();
 		} } });
 	}
@@ -1495,7 +1498,37 @@
 		var body = el('div');
 		record.appendChild(body);
 		renderReport(body, { rule: V.rule, log: V.log, own: true }, UI.report);
+		if (K) { var more = el('div'); record.appendChild(more); drawProgress(more, K); }
 		record.open = open;
+	}
+
+	/** What a child has read in the Bible reader and studied of the commandments, under the record. Asked for when the record is opened. */
+	function drawProgress(box, k) {
+		function draw() {
+			var p = k.progress;
+			box.innerHTML = '';
+			if (!p) { return; }
+			if (p.bible && p.bible.n) {
+				box.appendChild(setHead('Bible reader'));
+				box.appendChild(el('p', {}, [p.bible.done.toLocaleString() + ' of ' + p.bible.n.toLocaleString() + ' chapters read. ', el('a', { href: p.bible.url, text: 'Open the Bible reader' })]));
+				if (p.bible.books.length) { box.appendChild(el('ul', { class: 'pr-progress-books' }, p.bible.books.map(function (b) { return el('li', { text: b.name + (b.done === b.n ? ' ✓' : ' ' + b.done + '/' + b.n) }); }))); }
+			}
+			var c = p.commandments;
+			if (c) {
+				box.appendChild(setHead('Commandments'));
+				box.appendChild(el('p', {}, [c.done + ' of ' + c.n + ' studied' + (c.list.length ? ', most recently:' : '.') + ' ', c.list.length ? null : el('a', { href: c.url, text: 'Open the commandments' })]));
+				if (c.list.length) { box.appendChild(el('ul', {}, c.list.map(function (x) { return el('li', {}, [el('a', { href: x.url, text: x.t }), ' (' + x.ref + ')']); }))); }
+			}
+		}
+		async function load() {
+			if (!record.dlg.open || !box.isConnected) { return; }
+			try {
+				var r = await kidApi('GET', KID ? C.child + '/progress' : kidUrl(k.id) + '/progress');
+				if (r.status === 200) { k.progress = r.data; draw(); }
+			} catch (e) {}
+		}
+		draw(); load();
+		record.loadMore = load;
 	}
 
 	/** A report into box. ctx: { rule, log, own, name }; st8: { mode, anchor } (kept between redraws). */
@@ -1986,10 +2019,10 @@
 	/**
 	 * Today's commandment (the Commandments plugin), above the reading of the present day only.
 	 * It is never shown in the services. Whether it was studied is that plugin's record, kept
-	 * apart from the encrypted one here. A promise of the block, or of null.
+	 * apart from the encrypted one here, for the member or for the child shown. A promise of the block, or of null.
 	 */
 	function commandment(day) {
-		if (KID || K) { return Promise.resolve(null); }              // its mark belongs to the account, not to a child
+		if ((KID || K) && !(window.cmdmProgress && window.cmdmProgress.member)) { return Promise.resolve(null); }      // Commandments before 0.26 knows only the member's own list
 		if (day !== defaultDay() || typeof window.cmdmToday !== 'function') { return Promise.resolve(null); }
 		var block = window.cmdmToday({ words: 'pr-commandment-words', note: 'pr-note', button: 'pr-primary', link: 'pr-link' }).then(function (b) {
 			return b && el('div', { class: 'pr-commandment' }, [el('h3', { class: 'pr-reading-section', text: 'A commandment for today' }), b]);
@@ -2098,7 +2131,7 @@
 			undo.addEventListener('click', function () { setRead(it, day, false); });
 			return [el('p', { class: 'pr-kept' }, ['✓ Read: ' + readingSummary([it], rd) + (e && e.corrected ? ' (corrected later)' : '') + '. ', undo])];
 		}
-		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as read' });
+		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as read' + forK() });
 		mark.addEventListener('click', function () { mark.disabled = true; setRead(it, day, true); });
 		var kids = [el('p', {}, [mark])];
 		if (late) { kids.push(el('p', { class: 'pr-note', text: 'This day is more than 7 days ago: it will be marked “corrected later”.' })); }
@@ -2170,7 +2203,7 @@
 		if (!after) { box.style.display = 'none'; return; }
 		var e = V.key ? entry(s.day, s.service) : null, b;
 		if (V.key && !(e && e.kept)) {
-			b = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept and go straight on to ' + after.label + ' ›' });
+			b = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept' + forK() + ' and go straight on to ' + after.label + ' ›' });
 			b.addEventListener('click', async function () { b.disabled = true; await setKept(true); goOn(after, name); });
 		} else {
 			b = el('button', { type: 'button', class: 'pr-primary', text: 'Go straight on to ' + after.label + ' ›' });
@@ -2206,7 +2239,7 @@
 			if (after) { keptKids.push(el('p', {}, [el('button', { type: 'button', class: 'pr-primary', text: 'Continue to ' + after.label + ' ›', on: { click: function () { goTo(after); } } })])); }
 			return keptKids;
 		}
-		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept' });
+		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept' + forK() });
 		mark.addEventListener('click', function () { setKept(true); });
 		var kids = [el('p', {}, after ? [mark, ' ', el('button', { type: 'button', text: 'Mark as kept and continue to ' + after.label + ' ›', on: { click: async function () { this.disabled = true; await setKept(true); goTo(after); } } })] : [mark])];
 		if (s.total) { kids.push(el('p', { class: 'pr-note', text: 'Your next kathisma will then be ' + next + '.' })); }
@@ -2232,7 +2265,7 @@
 			undo.addEventListener('click', function () { setKept(false); });
 			return [el('p', { class: 'pr-kept' }, ['✓ ' + name + ' kept' + (e.k && e.k.length ? ' (kathismas ' + e.k.join(', ') + ')' : '') + (e.ladders ? (e.k && e.k.length ? ' and ' : ' (') + ladderText(e.ladders) + (e.k && e.k.length ? '' : ')') : '') + (e.corrected ? ', corrected later' : '') + '. ', undo]), el('p', {}, [later])];
 		}
-		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept' });
+		var mark = el('button', { type: 'button', class: 'pr-primary', text: 'Mark ' + name + ' as kept' + forK() });
 		mark.addEventListener('click', function () { setKept(true); });
 		var kids = [el('p', {}, [mark, ' ', later])];
 		if (s.total) { kids.push(el('p', { class: 'pr-note', text: 'Your next kathisma will then be ' + next + '.' })); }
@@ -2261,7 +2294,7 @@
 		if (at) { putBack(at.node, at.top); }
 	}
 
-	function redraw() { drawWhose(); drawKids(); drawAccount(); drawTabs(); drawSettings(); drawRecord(); drawSharing(); drawFooter(); if (KID && !V.key) { return; } show(); }
+	function redraw() { drawWhose(); if (follow()) { return; } drawKids(); drawAccount(); drawTabs(); drawSettings(); drawRecord(); drawSharing(); drawFooter(); if (KID && !V.key) { return; } show(); }
 
 	// Look for new messages every two minutes while the page is open and visible.
 	setInterval(async function () {

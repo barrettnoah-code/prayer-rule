@@ -92,9 +92,22 @@ suggestion. Either side can end a share.
 A member with a private rule can keep profiles for children under "Children":
 each has a rule and a record of its own, with no account, email address or
 password. A profile begins as a copy of the parent's rule, of another child's, or
-as the book has the services. "Whose rule", over the services, shows the parent
-one's own rule or a child's; whatever is changed or marked while a child's is
-shown is the child's.
+as the book has the services. The strip of names over the services ("Me", then
+each child) shows whose is open and changes it; whatever is changed or marked while a
+child's is shown is the child's.
+
+The same strip stands over the Bible reader and the commandments (Commandments 0.26 and
+later), and the choice is one for all of them (1.12.0; assets/people.js,
+includes/class-people.php). It lasts for the browser tab. The names are known in a browser
+from when the private rule was open there (localStorage `prayerRule.people.<user>`; "lock it
+now" and logging out remove them). Chapters marked as read and commandments marked as
+studied go to whoever is shown, and "Anna's record" lists both. They are kept in the
+child's row (columns `bible`, `commandments`), as a member's own are in user meta: not
+encrypted. Another plugin calls `prayer_rule_people_enqueue()` for the script, asks
+`PrayerRule\Children::target( $request )` whose a request is, and keeps its list with
+`marks` and `change_marks`; the filter `prayer_rule_child_progress` adds it to the record.
+On a child's device, a Bible page itself follows Prayer Rule → Settings → Who may read:
+where that is not "everyone", the page needs a login.
 
 A child's own device opens the profile by a link the parent makes
 (`<page>#child=<id>.<token>.<key>`), once; it is then kept in that browser

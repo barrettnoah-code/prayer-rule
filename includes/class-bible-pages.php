@@ -496,7 +496,7 @@ class BiblePages {
 		wp_add_inline_style( 'prayer-rule-bible', BibleRender::css() );
 		Commentary::enqueue();                          // the pop-up, on any page the reader may turn to
 		$user = get_current_user_id();
-		wp_register_script( 'prayer-rule-bible-progress', PRAYER_RULE_URL . 'assets/bible-progress.js', array(), PRAYER_RULE_VERSION, true );
+		wp_register_script( 'prayer-rule-bible-progress', PRAYER_RULE_URL . 'assets/bible-progress.js', array( People::enqueue() ), PRAYER_RULE_VERSION, true );
 		wp_enqueue_script( 'prayer-rule-bible', PRAYER_RULE_URL . 'assets/bible.js', array( 'prayer-rule-bible-progress' ), PRAYER_RULE_VERSION, true );
 		wp_localize_script(
 			'prayer-rule-bible-progress',
@@ -509,7 +509,7 @@ class BiblePages {
 				'embed' => $embed,
 				'off'   => Articles::remove_url(),
 				'user'  => $user,
-				'read'  => $user ? BibleProgress::get( $user ) : null,
+				'read'  => $user ? BibleProgress::get( $user ) : null,       // the member's own; a child's is fetched
 				'map'   => BibleProgress::map(),
 				'words' => array(
 					'mark'    => __( 'Mark as read', 'prayer-rule' ),

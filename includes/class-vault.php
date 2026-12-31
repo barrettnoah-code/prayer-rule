@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Vault {
 
-	const DB_VERSION = '3';   // 2: the sharing tables; 3: children's profiles
+	const DB_VERSION = '4';   // 2: the sharing tables; 3: children's profiles; 4: their Bible chapters and commandments
 	const OPT_DB     = 'prayer_rule_vault_db';
 	const MAX_BYTES  = 4194304;   // 4 MB per member, far more than years of record need
 

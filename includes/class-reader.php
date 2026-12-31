@@ -96,7 +96,7 @@ class Reader {
 				Bible::for_reader()
 			),
 		);
-		wp_enqueue_script( 'prayer-rule-reader', PRAYER_RULE_URL . 'assets/reader.js', array(), PRAYER_RULE_VERSION, true );
+		wp_enqueue_script( 'prayer-rule-reader', PRAYER_RULE_URL . 'assets/reader.js', array( People::enqueue() ), PRAYER_RULE_VERSION, true );
 		wp_add_inline_script( 'prayer-rule-reader', 'window.prayerRuleReader = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		wp_register_style( 'prayer-rule-reader', false, array(), PRAYER_RULE_VERSION );
 		wp_enqueue_style( 'prayer-rule-reader' );
@@ -110,7 +110,7 @@ class Reader {
 	}
 
 	/** The address of the published page with [prayer_rule] (not the homepage, which may show it in a bar). */
-	private static function page_url() {
+	public static function page_url() {
 		$here = get_post();
 		if ( $here && 'page' === $here->post_type && 'publish' === $here->post_status && has_shortcode( $here->post_content, 'prayer_rule' ) ) {
 			return (string) get_permalink( $here );
@@ -240,9 +240,8 @@ html.pr-modal-open{overflow:hidden}
 .prayer-rule-reader .pr-prayer-body{padding:.2em 0 .8em 1em}
 .prayer-rule-reader .pr-dialog .pr-words-edit{font:inherit;width:100%;resize:vertical;line-height:1.5}
 .prayer-rule-reader .pr-own-words p{margin:0 0 .6em}
-.prayer-rule-reader .pr-whose{display:flex;flex-wrap:wrap;gap:.4em .7em;align-items:center;justify-content:center;margin:0}
-.prayer-rule-reader .pr-whose select{padding:.3em .6em;border:1px solid var(--pr-line);border-radius:4px;background:#fff;color:inherit;max-width:100%}
-.prayer-rule-reader .pr-whose-name{margin:0;text-align:center;color:#921a0a;font-size:1.25em}
+.prayer-rule-reader .pr-head .pr-people{margin:0;padding:0 0 .9em;border-bottom:1px solid var(--pr-line)}
+.prayer-rule-reader .pr-progress-books{display:flex;flex-wrap:wrap;gap:.2em 1.2em;margin:.3em 0 0;padding:0;list-style:none}
 .prayer-rule-reader .pr-kids .pr-card{margin:0 0 .7em}
 .prayer-rule-reader .pr-kids .pr-card p{margin:.6em 0 0}
 .prayer-rule-reader .pr-kids input[type=text]{width:100%;max-width:24em;padding:.4em .6em;border:1px solid var(--pr-line);border-radius:6px;background:#fff;color:inherit;box-sizing:border-box}

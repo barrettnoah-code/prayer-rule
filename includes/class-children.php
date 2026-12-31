@@ -12,6 +12,9 @@
  * stands after # is never sent to the site by the browser; the page then sends id and token (header
  * X-Prayer-Child) with its requests. With them the site gives out the rule and takes back the record
  * alone: a child cannot change the rule. A new token ends the old link.
+ *
+ * The chapters of the Bible a child has read and the commandments studied are kept beside them (columns
+ * bible and commandments), as a member's own are in user meta: not encrypted, and with no name.
  */
 
 namespace PrayerRule;
@@ -40,6 +43,8 @@ class Children {
 				token char(64) NOT NULL,
 				rule longtext NOT NULL,
 				log longtext NOT NULL,
+				bible longtext NULL,
+				commandments longtext NULL,
 				rule_v int(10) unsigned NOT NULL DEFAULT 1,
 				log_v int(10) unsigned NOT NULL DEFAULT 1,
 				updated_at datetime NOT NULL,
@@ -57,6 +62,8 @@ class Children {
 			array( $one, 'GET', 'get', $parent ),
 			array( $one, 'PUT', 'update', $parent ),
 			array( $one, 'DELETE', 'remove', $parent ),
+			array( $one . '/progress', 'GET', 'progress', $parent ),
+			array( '/child/progress', 'GET', 'progress', $child ),
 			array( '/child', 'GET', 'child_get', $child ),
 			array( '/child', 'PUT', 'child_update', $child ),
 		) as $r ) {
@@ -103,6 +110,64 @@ class Children {
 	/** Permission: does the request carry a child's link that works? */
 	public static function device() {
 		return null !== self::by_link();
+	}
+
+	/**
+	 * Whose progress a request is about (the Bible reader; the Commandments plugin calls it too): null for the
+	 * member's own, or the child's row, or an error. A request that names a child never falls back on the member.
+	 */
+	public static function target( \WP_REST_Request $request ) {
+		if ( isset( $_SERVER['HTTP_X_PRAYER_CHILD'] ) ) {
+			return self::by_link() ?? new \WP_Error( 'prayer_rule_no_link', 'This link no longer opens the profile.', array( 'status' => 401 ) );
+		}
+		if ( null === $request->get_param( 'child' ) ) {
+			return null;
+		}
+		$row = Access::rest_permission() ? self::own( $request->get_param( 'child' ) ) : null;
+		return $row ? $row : self::none();
+	}
+
+	/** What a child has read or studied: $what is bible or commandments. */
+	public static function marks( $row, $what ) {
+		$got = json_decode( (string) ( $row[ 'bible' === $what ? 'bible' : 'commandments' ] ?? '' ), true );
+		return is_array( $got ) ? $got : array();
+	}
+
+	/** Change it: $change gets what is kept and returns the new. One request at a time for each child. */
+	public static function change_marks( $row, $what, callable $change ) {
+		global $wpdb;
+		$what  = 'bible' === $what ? 'bible' : 'commandments';
+		$table = self::table();
+		$id    = (int) $row['id'];
+		$lock  = substr( 'prc_' . md5( $table . $id ), 0, 40 );
+		$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ); // phpcs:ignore WordPress.DB
+		$row[ $what ] = $wpdb->get_var( $wpdb->prepare( "SELECT {$what} FROM {$table} WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+		$new          = call_user_func( $change, self::marks( $row, $what ) );
+		$wpdb->update( $table, array( $what => wp_json_encode( $new ) ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB
+		return $new;
+	}
+
+	/** For the child's record: the Bible, and what other plugins add (Commandments), each { done, n, ... }. */
+	public static function progress( \WP_REST_Request $request ) {
+		$row = $request['id'] ? self::own( $request['id'] ) : self::by_link();
+		if ( ! $row ) {
+			return self::none();
+		}
+		$out      = array( 'bible' => BibleProgress::summary( self::marks( $row, 'bible' )['ids'] ?? array() ) );
+		$response = rest_ensure_response( apply_filters( 'prayer_rule_child_progress', $out, $row ) );
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
+	}
+
+	/** How many profiles a member keeps. */
+	public static function count( $user_id ) {
+		global $wpdb;
+		if ( ! $user_id || get_option( Vault::OPT_DB ) !== Vault::DB_VERSION ) {
+			return 0;
+		}
+		$table = self::table();
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE user_id = %d", (int) $user_id ) ); // phpcs:ignore WordPress.DB
 	}
 
 	private static function out( $row ) {
