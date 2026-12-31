@@ -50,7 +50,7 @@ class Access {
 
 	/** REST permission for the reading (services, Psalter, Scripture). */
 	public static function rest_read_permission() {
-		return self::can_read( get_current_user_id() );
+		return self::can_read( get_current_user_id() ) || Children::device();      // or a child's device, by its link
 	}
 
 	/** May the user (0: a visitor) read the services and the Scripture? */

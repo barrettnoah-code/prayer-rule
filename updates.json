@@ -1,5 +1,10 @@
 [
 	{
+		"id": "1.11.0-children",
+		"pages": [ "rule" ],
+		"text": "Parents can keep a rule and a record for each child under their own login."
+	},
+	{
 		"id": "1.10.0-custom",
 		"pages": [ "rule" ],
 		"text": "“Choose the prayers” shows every prayer of a service, to switch off or to write in your own words, and any number of kathismas or Jesus Prayers can be set."

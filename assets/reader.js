@@ -29,6 +29,21 @@
 		return;
 	}
 
+	// A child's device, opened by a parent's link (#child=<id>.<token>.<key>, includes/class-children.php):
+	// the link is kept in this browser, and the page shows only that child's rule until it is left.
+	var CHILD = 'prayerRule.child', KID = (function () {
+		var is = /^(\d+)\.([\w-]{43})\.([\w-]{43})$/, m = /^#child=(.+)$/.exec(location.hash), x = null;
+		try {
+			if (m && is.test(m[1])) { localStorage.setItem(CHILD, m[1]); }
+			x = is.exec(localStorage.getItem(CHILD) || '');
+		} catch (e) {}
+		if (!x && m) { x = is.exec(m[1]); }                       // a browser that keeps nothing: for this visit
+		else if (m) { history.replaceState(null, '', location.pathname + location.search); }
+		return x && { id: x[1], token: x[2], key: x[3] };
+	})();
+	window.addEventListener('hashchange', function () { if (/^#child=/.test(location.hash)) { location.reload(); } });
+	if (C.only) { if (!KID) { return; } root.innerHTML = ''; }
+
 	var ITER = 600000, LOCAL = 'prayerRule.reader', SESSION = 'prayerRule.key.' + C.user;
 	var KEEP = 'prayerRule.keep.' + C.user, KEEP_DAYS = 30;     // "keep it open on this device"
 	/** The data key kept on this device, if it was and has not expired: { k, until } or null. */
@@ -85,7 +100,7 @@
 			.replace(/(^|[\s(\[{\u2014\u2013-])'/g, '$1\u2018').replace(/'/g, '\u2019');
 	}
 	/** JSON headers for the site; the nonce only for a logged-in reader (a visitor needs none, and a cached one would be stale). */
-	function jsonHeaders() { var h = { 'Content-Type': 'application/json' }; if (C.nonce) { h['X-WP-Nonce'] = C.nonce; } return h; }
+	function jsonHeaders() { var h = { 'Content-Type': 'application/json' }; if (C.nonce) { h['X-WP-Nonce'] = C.nonce; } if (KID) { h['X-Prayer-Child'] = KID.id + '.' + KID.token; } return h; }
 	function serviceByKey(k) { return C.services.filter(function (s) { return s.key === k; })[0]; }
 
 	// ------------------------------------------------------------ crypto
@@ -114,6 +129,9 @@
 
 	// ------------------------------------------------------------ the vault (server holds ciphertext only)
 
+	// V.rule and V.log are those shown. ME holds the member's own, also while a child's (K) is shown: the
+	// member's vault, shares and keys are only ever made from ME.
+	var ME = { rule: null, log: null }, K = null;
 	var V = { exists: false, version: 0, envelope: null, key: null, raw: null, rule: null, log: null, priv: null, pub: '' };
 
 	async function api(method, body) {
@@ -122,6 +140,7 @@
 		return { status: r.status, data: data };
 	}
 	async function loadVault() {
+		if (KID) { await loadKid(); return; }
 		if (!C.private) { return; }                // a visitor, or a reader who may not keep a private rule
 		var r = await api('GET');
 		V.exists = !!r.data.exists; V.version = r.data.version || 0; V.envelope = r.data.envelope || null;
@@ -134,7 +153,8 @@
 	async function readEnvelope(env) {
 		V.rule = JSON.parse(dec.decode(await unseal(V.key, env.rule, 'rule')));
 		V.log = JSON.parse(dec.decode(await unseal(V.key, env.log, 'log')));
-		V.base = JSON.stringify(V.rule.custom || {});
+		ME = { rule: V.rule, log: V.log }; K = null;
+		V.base = JSON.stringify(V.rule.custom || {}); V.kids = JSON.stringify(V.rule.children || {});
 		if (env.priv) { await usePrivate(await unseal(V.key, env.priv, 'priv')); }
 	}
 
@@ -179,7 +199,7 @@
 		var salt = rand(16), k = await derive(secret, salt, ITER);
 		env['salt_' + which] = b64(salt); env['key_' + which] = await seal(k, V.raw, 'key_' + which); env.iter = ITER;
 	}
-	function lock() { V.key = null; V.raw = null; V.rule = null; V.log = null; V.priv = null; V.pub = ''; SH.mine = []; SH.withMe = []; SH.open = null; try { sessionStorage.removeItem(SESSION); localStorage.removeItem(KEEP); } catch (e) {} }
+	function lock() { K = null; ME = { rule: null, log: null }; V.key = null; V.raw = null; V.rule = null; V.log = null; V.priv = null; V.pub = ''; SH.mine = []; SH.withMe = []; SH.open = null; try { sessionStorage.removeItem(SESSION); localStorage.removeItem(KEEP); } catch (e) {} }
 
 	/** Merge two records: every entry, the most recently edited one winning. */
 	function mergeLog(a, b) {
@@ -188,18 +208,21 @@
 		return out;
 	}
 	/** Encrypt and save the rule and record; if another device saved meanwhile, merge and try again. */
-	async function saveVault() {
+	async function saveVault() { return K ? saveChild(K) : saveOwn(); }
+	async function saveOwn() {
 		for (var attempt = 0; attempt < 3; attempt++) {
 			var env = Object.assign({}, V.envelope);
-			env.rule = await seal(V.key, enc.encode(JSON.stringify(V.rule)), 'rule');
-			env.log = await seal(V.key, enc.encode(JSON.stringify(V.log)), 'log');
+			var kids = JSON.stringify(ME.rule.children || {});
+			env.rule = await seal(V.key, enc.encode(JSON.stringify(ME.rule)), 'rule');
+			env.log = await seal(V.key, enc.encode(JSON.stringify(ME.log)), 'log');
 			var r = await api('PUT', { version: V.version, envelope: env });
-			if (r.status === 200) { V.version = r.data.version; V.envelope = env; V.base = JSON.stringify(V.rule.custom || {}); status(''); pushShares(); return true; }
+			if (r.status === 200) { V.version = r.data.version; V.envelope = env; V.base = JSON.stringify(ME.rule.custom || {}); V.kids = kids; status(''); pushShares(); return true; }
 			if (r.status === 409 && r.data.envelope) {
 				var theirs = { rule: JSON.parse(dec.decode(await unseal(V.key, r.data.envelope.rule, 'rule'))), log: JSON.parse(dec.decode(await unseal(V.key, r.data.envelope.log, 'log'))) };
-				V.log = mergeLog(theirs.log, V.log);
-				Object.assign(customOf(V.rule), mergeCustom(V.base, V.rule.custom, theirs.rule.custom)); V.base = JSON.stringify(theirs.rule.custom || {});
-				if ((theirs.rule.updated || '') > (V.rule.updated || '')) { V.rule.services = theirs.rule.services; V.rule.translation = theirs.rule.translation; V.rule.verses = theirs.rule.verses; V.rule.lines = theirs.rule.lines; }
+				ME.log = mergeLog(theirs.log, ME.log); if (!K) { V.log = ME.log; }
+				ME.rule.children = mergeKids(V.kids, ME.rule.children, theirs.rule.children); V.kids = JSON.stringify(theirs.rule.children || {});
+				Object.assign(customOf(ME.rule), mergeCustom(V.base, ME.rule.custom, theirs.rule.custom)); V.base = JSON.stringify(theirs.rule.custom || {});
+				if ((theirs.rule.updated || '') > (ME.rule.updated || '')) { ME.rule.services = theirs.rule.services; ME.rule.translation = theirs.rule.translation; ME.rule.verses = theirs.rule.verses; ME.rule.lines = theirs.rule.lines; }
 				V.version = r.data.version; V.envelope = r.data.envelope;
 				continue;
 			}
@@ -242,7 +265,7 @@
 		return rule && Object.assign(blankRule(), rule);
 	}
 	/** Is there an account to keep the settings with (and no private rule, open or locked)? */
-	function inAccount() { return A.on && !V.key && !V.exists; }
+	function inAccount() { return A.on && !V.key && !V.exists && !KID; }
 	async function saveAccount() {
 		if (A.busy) { A.again = true; return; }                    // one at a time, the latest last
 		A.busy = true;
@@ -268,6 +291,8 @@
 	}
 	var L = (C.saved && C.saved.rule && accountRule(C.saved)) || loadLocal();
 	var UI = { service: (function () { try { return localStorage.getItem(LOCAL + '.service'); } catch (e) { return null; } })(), day: defaultDay(), panel: '' };
+	/** The rule and record as shared with a nastavnik: never the children's profiles, which hold their keys. */
+	function forShare() { var r = Object.assign({}, ME.rule); delete r.children; return { rule: r, log: ME.log, at: now() }; }
 	function R() { return V.key ? V.rule : L; }
 	function saveSettings() {
 		if (V.key) { V.rule.updated = now(); saveVault(); } else if (inAccount()) { L.updated = now(); saveAccount(); } else { try { localStorage.setItem(LOCAL, JSON.stringify(L)); } catch (e) {} }
@@ -450,6 +475,8 @@
 	var record = panel('pr-record');
 	var note = el('p', { class: 'pr-status', role: 'status' });
 	var out = el('div', { class: 'pr-out', 'aria-live': 'polite' });
+	var kidsPanel = panel('pr-settings pr-kids');
+	var whoseBox = el('div'); head.insertBefore(whoseBox, bar);
 	var footer = el('div', { class: 'pr-footer' });
 	[account, head, note, out, footer].forEach(function (x) { root.insertBefore(x, settings.dlg); });
 
@@ -463,13 +490,15 @@
 
 	function drawAccount() {
 		account.innerHTML = '';
+		if (KID) { drawKid(); return; }
 		if (V.key) {
+			if (K) { return; }
 			drawNotice();
 			return;
 		}
 		if (!C.private) {
 			// The reading is open to them; the private rule is for those logged in (and, if so set, members).
-			var why = C.login ? 'Log in to keep a private rule, mark each service as kept, and share your rule with a nastavnik. ' : 'Members can keep a private rule, mark each service as kept, and share their rule with a nastavnik. ';
+			var why = C.login ? 'Log in to keep a private rule, mark each service as kept, make profiles for your children, and share your rule with a nastavnik. ' : 'Members can keep a private rule, mark each service as kept, and share their rule with a nastavnik. ';
 			var links = [];
 			if (C.login) { links.push(el('a', { href: C.login, text: 'Log in' })); }
 			if (C.register) { links.push(' or ', el('a', { href: C.register, text: 'create an account' })); }
@@ -479,7 +508,7 @@
 		}
 		if (!V.exists) {
 			if (UI.panel !== 'setup') {
-				account.appendChild(el('p', { class: 'pr-lockline' }, ['Keep your rule privately and mark each service as kept. ', el('button', { type: 'button', class: 'pr-link', text: 'Set up my private rule', on: { click: function () { UI.panel = 'setup'; drawAccount(); } } })]));
+				account.appendChild(el('p', { class: 'pr-lockline' }, ['Keep your rule privately, mark each service as kept, and make profiles for your children. ', el('button', { type: 'button', class: 'pr-link', text: 'Set up my private rule', on: { click: function () { UI.panel = 'setup'; drawAccount(); } } })]));
 				return;
 			}
 			drawSetup();
@@ -488,6 +517,282 @@
 		if (UI.panel === 'recover') { drawRecover(); return; }
 		drawUnlock();
 	}
+
+	// ---- children's profiles: rule.children = { id: { n: name, k: key, t: token of the link } } in the
+	// member's own rule; each child's rule and record are kept apart, sealed with the child's key.
+	// A child object here: { id, name, key, rule, log, rule_v, log_v, sent, base, at }
+
+	function url64(bytes) { return b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+	function unurl64(s) { return unb64(s.replace(/-/g, '+').replace(/_/g, '/')); }
+	function whose(name) { return name + '’s'; }
+	function ruleTitle() { return K ? whose(K.name) + ' rule' : V.key ? 'My rule' : 'My portion and settings'; }
+	function hasReading(r) { var rd = readingOf(r); return SECTIONS.some(function (s) { return rd[s.key].per > 0; }); }
+	/** On a child's device only the services in the child's rule are shown. */
+	function shownServices() { return KID && V.key ? keptIn(V.rule) : C.services; }
+
+	async function sealKid(k, obj, what) {
+		var iv = rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: enc.encode('prayer-rule/child/' + what) }, k.key, enc.encode(JSON.stringify(obj))));
+		var all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return b64(all);
+	}
+	async function openKid(key, text, what) {
+		var all = unb64(text);
+		return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12), additionalData: enc.encode('prayer-rule/child/' + what) }, key, all.slice(12))));
+	}
+	/**
+	 * Where the reading has got to (the next kathisma, the Scripture bookmarks) moves on as the child
+	 * marks what was read, so it is saved with the record (log.at), the only part a child's device saves.
+	 */
+	function placesOf(rule) {
+		var p = { next: rule.next, reading: {} };
+		SECTIONS.forEach(function (s) { var x = rule.reading && rule.reading[s.key]; if (x) { p.reading[s.key] = { b: x.b, c: x.c }; } });
+		return p;
+	}
+	function putPlaces(rule, at) {
+		if (!at) { return; }
+		if (at.next) { rule.next = at.next; }
+		Object.keys(at.reading || {}).forEach(function (k) { if (rule.reading && rule.reading[k]) { rule.reading[k].b = at.reading[k].b; rule.reading[k].c = at.reading[k].c; } });
+	}
+	async function kidFrom(id, key, data) {
+		var k = { id: id, key: key, rule: await openKid(key, data.rule, 'rule'), log: await openKid(key, data.log, 'log'), rule_v: data.rule_v, log_v: data.log_v };
+		k.name = k.rule.name || 'My child';
+		k.sent = JSON.stringify(k.rule); k.base = JSON.stringify(k.rule.custom || {});
+		putPlaces(k.rule, k.log.at);
+		k.at = JSON.stringify(placesOf(k.rule));
+		return k;
+	}
+	async function kidApi(method, path, body) {
+		var r = await fetch(path, { method: method, credentials: 'same-origin', cache: 'no-store', headers: jsonHeaders(), body: body ? JSON.stringify(body) : undefined });
+		var data = await r.json().catch(function () { return {}; });
+		return { status: r.status, data: data };
+	}
+	function kidUrl(id) { return C.children + '/' + id; }
+
+	/** Save a child's record and, from the parent, the rule. One save at a time; a newer one elsewhere is merged. */
+	function saveChild(k) {
+		k.saving = (k.saving || Promise.resolve()).then(function () { return saveKidNow(k); }).catch(function () { return false; }).then(function (ok) {
+			status(ok ? '' : 'Could not save. Please check your connection and try again.', !ok);
+			return ok;
+		});
+		return k.saving;
+	}
+	async function saveKidNow(k) {
+		var i, r, sent, theirs;
+		if (!KID && JSON.stringify(k.rule) !== k.sent) {
+			for (i = 0; i < 3; i++) {
+				sent = JSON.stringify(k.rule);
+				r = await kidApi('PUT', kidUrl(k.id), { v: k.rule_v, rule: await sealKid(k, JSON.parse(sent), 'rule') });
+				if (r.status === 200) { k.rule_v = r.data.v; k.sent = sent; k.base = JSON.stringify(JSON.parse(sent).custom || {}); break; }
+				if (r.status !== 409) { return false; }
+				theirs = await openKid(k.key, r.data.rule, 'rule');
+				Object.assign(customOf(k.rule), mergeCustom(k.base, k.rule.custom, theirs.custom));
+				k.base = JSON.stringify(theirs.custom || {}); k.rule_v = r.data.rule_v;
+			}
+			if (i === 3) { return false; }
+		}
+		for (i = 0; i < 3; i++) {
+			var at = JSON.stringify(placesOf(k.rule));
+			if (!k.log.at || at !== k.at) { k.log.at = Object.assign(JSON.parse(at), { t: now() }); k.at = at; }
+			sent = JSON.stringify(k.log);
+			if (sent === k.logSent) { return true; }
+			r = await kidApi('PUT', KID ? C.child : kidUrl(k.id), { v: k.log_v, log: await sealKid(k, JSON.parse(sent), 'log') });
+			if (r.status === 200) { k.log_v = r.data.v; k.logSent = sent; return true; }
+			if (r.status !== 409) { return false; }
+			theirs = await openKid(k.key, r.data.log, 'log');
+			var mine = k.log.at, last = theirs.at && theirs.at.t > (mine.t || '') ? theirs.at : mine;
+			k.log.entries = mergeLog(theirs, k.log).entries;            // in place: V.log is the same object
+			k.log.at = last; putPlaces(k.rule, last); k.at = JSON.stringify(placesOf(k.rule));
+			k.log_v = r.data.log_v;
+		}
+		return false;
+	}
+	/** Two of the parent's devices changed the list of children: theirs, with what was added, renamed or removed here. */
+	function mergeKids(base, mine, theirs) {
+		var b = JSON.parse(base || '{}'), out = Object.assign({}, theirs); mine = mine || {};
+		Object.keys(mine).forEach(function (id) { if (JSON.stringify(mine[id]) !== JSON.stringify(b[id])) { out[id] = mine[id]; } });
+		Object.keys(b).forEach(function (id) { if (!(id in mine)) { delete out[id]; } });
+		return out;
+	}
+
+	// ---- the parent: whose rule is shown
+
+	async function showKid(id) {
+		if (sharing.dlg.open) { sharing.dlg.close(); }
+		if (!id) { K = null; V.rule = ME.rule; V.log = ME.log; UI.from = null; redraw(); return true; }
+		var c = ME.rule.children[id];
+		status('Opening…');
+		try {
+			var r = await kidApi('GET', kidUrl(id));
+			if (r.status !== 200) { throw r; }
+			var k = await kidFrom(id, await dataKey(unb64(c.k)), r.data);
+			k.name = c.n; K = k; V.rule = k.rule; V.log = k.log;
+			UI.from = null; status(''); redraw();
+			return true;
+		} catch (e) { status('The profile could not be opened. Please try again.', true); drawWhose(); return false; }
+	}
+	function kidList() { var all = (ME.rule && ME.rule.children) || {}; return Object.keys(all).map(function (id) { return { id: id, n: all[id].n, k: all[id].k, t: all[id].t }; }).sort(function (a, b) { return a.n.localeCompare(b.n); }); }
+	function drawWhose() {
+		whoseBox.innerHTML = '';
+		if (KID) { if (V.key) { whoseBox.appendChild(el('p', { class: 'pr-whose-name', text: whose(V.rule.name) + ' rule' })); } return; }
+		if (!V.key || !kidList().length) { return; }
+		whoseBox.appendChild(el('label', { class: 'pr-whose' }, [el('span', { text: 'Whose rule' }),
+			select([['', 'Mine']].concat(kidList().map(function (c) { return [c.id, c.n]; })), K ? K.id : '', function (id) { showKid(id); })]));
+	}
+
+	function kidLink(c) { return (C.page || location.href.split('#')[0]) + '#child=' + c.id + '.' + c.t + '.' + url64(unb64(c.k)); }
+	function drawKids() {
+		kidsPanel.innerHTML = '';
+		if (KID || !V.key) { panelShown(kidsPanel, false); return; }
+		panelShown(kidsPanel, true); panelTitle(kidsPanel, 'Children');
+		kidsPanel.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Each child has a rule and a record of their own, kept in your account. They need no email address or login. A child can read the services and mark them as kept; only you can change the rule. The profiles are encrypted, as your own rule is.' }));
+		kidList().forEach(function (c) { kidsPanel.appendChild(kidCard(c)); });
+		var name = el('input', { type: 'text', maxlength: '60', 'aria-label': 'The child’s name' }), from = 'mine', msg = el('p', { class: 'pr-status', role: 'status' });
+		var add = el('button', { type: 'button', class: 'pr-primary', text: 'Add the profile' });
+		add.addEventListener('click', async function () {
+			var n = name.value.trim();
+			if (!n) { msg.textContent = 'Please write a name.'; name.focus(); return; }
+			add.disabled = true; msg.textContent = 'Adding…';
+			var err = await addKid(n, from);
+			if (err) { add.disabled = false; msg.textContent = err; return; }
+			drawKids(); drawWhose();
+		});
+		kidsPanel.appendChild(setHead('Add a child'));
+		kidsPanel.appendChild(el('div', { class: 'pr-card' }, [
+			fld('Name', name),
+			el('div', { class: 'pr-card-row' }, [fld('Begin with', select([['mine', 'a copy of my rule'], ['book', 'the services as the book has them']].concat(kidList().map(function (c) { return [c.id, 'a copy of ' + whose(c.n) + ' rule']; })), 'mine', function (x) { from = x; }))]),
+			el('p', {}, [add]), msg
+		]));
+	}
+	async function addKid(name, from) {
+		try {
+			var rule;
+			if (from === 'book') { rule = blankRule(); }
+			else if (from === 'mine') { rule = JSON.parse(JSON.stringify(ME.rule)); }
+			else {
+				var o = await kidApi('GET', kidUrl(from));
+				if (o.status !== 200) { throw o; }
+				rule = await openKid(await dataKey(unb64(ME.rule.children[from].k)), o.data.rule, 'rule');
+			}
+			delete rule.children; rule.name = name; rule.next = 1; rule.updated = now();
+			if (rule.reading) { SECTIONS.forEach(function (s) { var x = rule.reading[s.key]; if (x) { x.b = s.start; x.c = 1; x.since = defaultDay(); } }); }
+			var raw = rand(32), token = url64(rand(32)), k = { key: await dataKey(raw) };
+			var r = await kidApi('POST', C.children, { token: token, rule: await sealKid(k, rule, 'rule'), log: await sealKid(k, { entries: {} }, 'log') });
+			if (r.status !== 200) { return r.data.message || 'The profile could not be added. Please try again.'; }
+			ME.rule.children = ME.rule.children || {}; ME.rule.children[r.data.id] = { n: name, k: b64(raw), t: token };
+			if (!(await saveOwn())) {
+				delete ME.rule.children[r.data.id]; kidApi('DELETE', kidUrl(r.data.id));
+				return 'The profile could not be added. Please try again.';
+			}
+			return '';
+		} catch (e) { return 'The profile could not be added. Please try again.'; }
+	}
+	function kidCard(c) {
+		var more = el('div'), msg = el('p', { class: 'pr-status', role: 'status' });
+		function link(text, fn) { return el('button', { type: 'button', class: 'pr-link', text: text, on: { click: function () { fn(this); } } }); }
+		function sure(b, text, fn) { if (b.dataset.sure === '1') { fn(); return; } b.dataset.sure = '1'; b.textContent = text; }
+		function drawLink() {
+			more.innerHTML = '';
+			var box = el('input', { type: 'text', readonly: 'readonly', class: 'pr-kid-link', 'aria-label': 'The link for ' + c.n, value: kidLink(c) });
+			box.addEventListener('focus', function () { box.select(); });
+			more.appendChild(el('p', { class: 'pr-note', text: 'Open this link once in the browser of ' + whose(c.n) + ' device. From then on the Daily Rule there is ' + whose(c.n) + ', without a login. Anyone who has the link can open the profile.' }));
+			more.appendChild(el('p', {}, [box]));
+			more.appendChild(el('p', { class: 'pr-links' }, [
+				link('Copy the link', function (b) {
+					function done() { b.textContent = 'Copied'; }
+					if (navigator.clipboard) { navigator.clipboard.writeText(box.value).then(done, function () { box.focus(); }); } else { box.focus(); }
+				}),
+				link('Make a new link', function (b) {
+					sure(b, 'Click again: the old link will stop working', async function () {
+						var old = c.t, t = url64(rand(32));
+						// Kept in the parent's rule first, so that a failure never leaves a link nobody knows.
+						ME.rule.children[c.id].t = t;
+						if (await saveOwn() && (await kidApi('PUT', kidUrl(c.id), { token: t })).status === 200) { c.t = t; drawLink(); return; }
+						ME.rule.children[c.id].t = old; saveOwn();
+						msg.textContent = 'A new link could not be made. Please try again.';
+					});
+				})
+			]));
+		}
+		function drawRename() {
+			more.innerHTML = '';
+			var i = el('input', { type: 'text', maxlength: '60', value: c.n, 'aria-label': 'The child’s name' });
+			more.appendChild(el('p', {}, [i])); i.focus();
+			more.appendChild(el('p', {}, [el('button', { type: 'button', class: 'pr-primary', text: 'Save the name', on: { click: async function () {
+				var n = i.value.trim(); if (!n) { return; }
+				if (!(K && K.id === c.id) && !(await showKid(c.id))) { return; }
+				K.name = K.rule.name = n; ME.rule.children[c.id].n = n;
+				await saveOwn(); await saveChild(K); redraw();
+			} } })]));
+		}
+		return el('div', { class: 'pr-card' }, [
+			el('div', { class: 'pr-card-head' }, [el('span', { class: 'pr-card-name', text: c.n }),
+				el('button', { type: 'button', class: 'pr-tool', text: 'Open the rule', on: { click: async function () { if (await showKid(c.id)) { kidsPanel.dlg.close(); } } } })]),
+			el('p', { class: 'pr-links' }, [
+				link('Link for ' + whose(c.n) + ' device', drawLink),
+				link('Hand over this device', function () {
+					more.innerHTML = '';
+					more.appendChild(el('p', { class: 'pr-note', text: 'The Daily Rule in this browser will show only ' + whose(c.n) + ' rule. Your own rule is locked, and opens again with your passphrase.' + (C.user ? ' You stay logged in to the site itself.' : '') }));
+					more.appendChild(el('p', {}, [el('button', { type: 'button', class: 'pr-primary', text: 'Hand over', on: { click: async function () {
+						if (K && K.saving) { await K.saving; }
+						try { localStorage.setItem(CHILD, kidLink(c).split('#child=')[1]); } catch (e) { msg.textContent = 'This browser cannot keep the profile.'; return; }
+						lock(); location.reload();
+					} } })]));
+				}),
+				link('Rename', drawRename),
+				link('Remove', function (b) {
+					sure(b, 'Click again: the rule and record will be deleted for good', async function () {
+						var r = await kidApi('DELETE', kidUrl(c.id));
+						if (r.status !== 200) { msg.textContent = 'Not removed. Please try again.'; return; }
+						if (K && K.id === c.id) { K = null; V.rule = ME.rule; V.log = ME.log; }
+						delete ME.rule.children[c.id]; await saveOwn(); redraw();
+					});
+				})
+			]), more, msg
+		]);
+	}
+
+	// ---- the child's device
+
+	var kidSaid = '';
+	async function loadKid() {
+		var r = null;
+		try { r = await kidApi('GET', C.child); } catch (e) {}
+		if (!r || r.status !== 200) {
+			kidSaid = r && (r.status === 401 || r.status === 403) ? 'This link no longer opens a rule. Ask your parent for a new one.' : 'The rule could not be loaded. Please check the connection and try again.';
+			throw r;
+		}
+		try { takeKid(await kidFrom(KID.id, await dataKey(unurl64(KID.key)), r.data)); }
+		catch (e) { kidSaid = 'This link is not complete. Ask your parent for it again.'; throw e; }
+		kidSaid = '';
+	}
+	function takeKid(k) {
+		K = k; V.key = k.key; V.rule = k.rule; V.log = k.log;
+		var list = shownServices();
+		if (UI.service === 'reading' ? !hasReading(k.rule) : !list.some(function (s) { return s.key === UI.service; })) { UI.service = list.length ? list[0].key : hasReading(k.rule) ? 'reading' : ''; }
+	}
+	function drawKid() {
+		head.style.display = V.key ? '' : 'none';
+		if (V.key) { if (!UI.service) { account.appendChild(el('p', { text: 'There is nothing in this rule yet.' })); } return; }
+		account.appendChild(el('p', { class: 'pr-status', text: kidSaid }));
+		account.appendChild(el('p', {}, [el('button', { type: 'button', class: 'pr-primary', text: 'Try again', on: { click: function () { location.reload(); } } })]));
+	}
+	function leaveKid() {
+		return el('button', { type: 'button', class: 'pr-link', text: 'Stop showing it here', on: { click: function () {
+			if (this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = 'Click again: to open it here later you will need the parent’s link'; return; }
+			try { localStorage.removeItem(CHILD); } catch (e) {}
+			location.reload();
+		} } });
+	}
+	// What the parent changes reaches the child's open page when the child comes back to it.
+	document.addEventListener('visibilitychange', async function () {
+		if (!KID || !K || document.hidden) { return; }
+		try {
+			if (K.saving) { await K.saving; }
+			var r = await kidApi('GET', C.child), was = K;
+			if (r.status !== 200 || (r.data.rule_v === was.rule_v && r.data.log_v === was.log_v)) { return; }
+			var k = await kidFrom(KID.id, was.key, r.data);
+			if (K === was) { takeKid(k); redraw(); }
+		} catch (e) {}
+	});
 
 	/** New messages from a nastavnik (or, for a nastavnik, from those who share with them). */
 	function drawNotice() {
@@ -508,7 +813,11 @@
 	function drawFooter() {
 		var open = footer.querySelector('details') ? footer.querySelector('details').open : false;
 		footer.innerHTML = '';
-		if (!V.key) { return; }
+		if (KID) {
+			footer.appendChild(el('p', { class: 'pr-lockline' }, [V.key ? 'This device opens only ' + whose(V.rule.name) + ' rule. ' : '', leaveKid()]));
+			return;
+		}
+		if (!V.key || K) { return; }
 		var d = el('details', { class: 'pr-keys-box' }, [el('summary', { text: 'Passphrase, recovery code and erasing' }), drawKeys()]);
 		d.open = open;
 		footer.appendChild(d);
@@ -537,7 +846,7 @@
 				await wrap(p1[1].value, 'p', env);
 				await wrap(normCode(code), 'r', env);
 				V.rule = JSON.parse(JSON.stringify(L)); V.rule.updated = now();
-				V.log = { entries: {} };
+				V.log = { entries: {} }; ME = { rule: V.rule, log: V.log }; V.kids = '{}'; V.base = JSON.stringify(V.rule.custom || {});
 				env.rule = await seal(V.key, enc.encode(JSON.stringify(V.rule)), 'rule');
 				env.log = await seal(V.key, enc.encode(JSON.stringify(V.log)), 'log');
 				var r = await api('POST', { envelope: env });
@@ -605,16 +914,16 @@
 	// ---- service buttons, with a mark for each service kept that day
 
 	function drawTabs() {
-		panelShown(prayers, UI.service !== 'reading' || prayers.dlg.open);
+		panelShown(prayers, !KID && (UI.service !== 'reading' || prayers.dlg.open));
 		tabs.innerHTML = '';
-		C.services.forEach(function (s) {
+		shownServices().forEach(function (s) {
 			var e = entry(UI.day, s.key), kept = e && e.kept;
 			var keepIt = !V.key || !V.rule.services[s.key] || V.rule.services[s.key].keep !== false;
 			var b = el('button', { type: 'button', 'aria-pressed': s.key === UI.service ? 'true' : 'false', class: (kept ? 'is-kept ' : '') + (keepIt ? '' : 'is-not-kept'), text: (kept ? '✓ ' : '') + s.name });
 			b.addEventListener('click', function () { UI.service = s.key; try { localStorage.setItem(LOCAL + '.service', s.key); } catch (x) {} drawTabs(); drawSettings(); show(); });
 			tabs.appendChild(b);
 		});
-		if ((C.bibles || []).length) {
+		if ((C.bibles || []).length && (!KID || hasReading(R()))) {
 			var ri = readingDay(R(), UI.day, V.key ? V.log : null), done = V.key && ri.some(function (it) { return it.state === 'read'; }) && !ri.some(function (it) { return it.state === 'due'; });
 			var rb = el('button', { type: 'button', 'aria-pressed': UI.service === 'reading' ? 'true' : 'false', class: 'pr-tab-reading' + (done ? ' is-kept' : ''), text: (done ? '✓ ' : '') + 'Scripture' });
 			rb.addEventListener('click', function () { UI.service = 'reading'; try { localStorage.setItem(LOCAL + '.service', 'reading'); } catch (x) {} drawTabs(); show(); });
@@ -636,8 +945,11 @@
 	function drawSettings() {
 		var r = R();
 		settings.innerHTML = '';
-		panelTitle(settings, V.key ? 'My rule' : 'My portion and settings');
-		settings.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: V.key
+		panelShown(settings, !KID); if (KID) { panelShown(readingPanel, false); return; }
+		panelTitle(settings, ruleTitle());
+		settings.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: K
+			? 'The services in ' + whose(K.name) + ' rule, and what is read at each. A service switched off is not shown on ' + whose(K.name) + ' own device.'
+			: V.key
 			? 'The services you keep, and the kathismas and ladders of the Psalter you read at each. A service switched off can still be read, but is left out of your record.'
 			: 'Your portion of the Psalter at each service. ' + whereKept() }));
 		settings.appendChild(setHead('Services'));
@@ -880,7 +1192,7 @@
 		});
 		var reading = box.querySelector('.prayer-rule-reading');
 		if (reading && !reading.textContent.trim()) {
-			reading.appendChild(el('p', { class: 'pr-note' }, ['Every prayer of this service is left out. ', el('button', { type: 'button', class: 'pr-link', text: 'Choose the prayers', on: { click: function () { openPrayers(svcKey, null); } } })]));
+			reading.appendChild(el('p', { class: 'pr-note' }, ['Every prayer of this service is left out. ', KID ? null : el('button', { type: 'button', class: 'pr-link', text: 'Choose the prayers', on: { click: function () { openPrayers(svcKey, null); } } })]));
 		}
 		var all = document.createDocumentFragment();
 		while (box.firstChild) { all.appendChild(box.firstChild); }
@@ -910,7 +1222,7 @@
 		}).then(function (res) { if (!res.ok) { throw res; } return res.json(); }).then(function (data) {
 			if (mine !== asked) { return; }
 			prayers.innerHTML = '';
-			prayers.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Switch off a prayer to leave it out of this service. Open it to read it, or to write it in the words you are used to. The psalms are read in the translation chosen under “' + (V.key ? 'My rule' : 'My portion and settings') + '”.' + (o || V.key ? '' : ' ' + whereKept()) }));
+			prayers.appendChild(el('p', { class: 'pr-note pr-panel-intro', text: 'Switch off a prayer to leave it out of this service. Open it to read it, or to write it in the words you are used to. The psalms are read in the translation chosen under “' + ruleTitle() + '”.' + (o || V.key ? '' : ' ' + whereKept()) }));
 			data.groups.forEach(function (g) {
 				if (g.title) { prayers.appendChild(setHead(g.title)); }
 				var switches = [];
@@ -1081,10 +1393,10 @@
 			newCode.disabled = false;
 		});
 		var erase = el('input', { type: 'text', placeholder: 'type ERASE' });
-		var eraseBtn = el('button', { type: 'button', text: 'Erase my rule and record' });
+		var eraseBtn = el('button', { type: 'button', text: 'Erase my rule and record, with the children’s profiles' });
 		eraseBtn.addEventListener('click', async function () {
 			if (erase.value !== 'ERASE') { msg.textContent = 'Type ERASE in the box to confirm.'; return; }
-			var r = await api('DELETE'); if (r.status === 200) { lock(); V.exists = false; V.envelope = null; redraw(); status('Your private rule and record are erased.'); }
+			var r = await api('DELETE'); if (r.status === 200) { lock(); V.exists = false; V.envelope = null; redraw(); status('Your private rule and record are erased, with the children’s profiles.'); }
 		});
 		box.appendChild(el('p', {}, [p1[0], ' ', p2[0], ' ', change]));
 		box.appendChild(el('p', {}, [newCode]));
@@ -1179,7 +1491,7 @@
 		record.innerHTML = '';
 		if (!V.key) { panelShown(record, false); return; }
 		panelShown(record, true);
-		panelTitle(record, 'My record');
+		panelTitle(record, K ? whose(K.name) + ' record' : 'My record');
 		var body = el('div');
 		record.appendChild(body);
 		renderReport(body, { rule: V.rule, log: V.log, own: true }, UI.report);
@@ -1229,7 +1541,7 @@
 		}
 
 		var lines = [];
-		lines.push(st.full + ' of ' + st.days + ' days with every service of ' + (ctx.own ? 'your' : 'the') + ' rule kept.');
+		lines.push(st.full + ' of ' + st.days + ' days with every service of ' + (ctx.own && !K ? 'your' : 'the') + ' rule kept.');
 		if (st.kathismas) { lines.push(st.kathismas + ' kathismas read (' + (Math.round(st.kathismas / 2) / 10) + ' times the whole Psalter).'); }
 		if (st.ladders) { var lp = Math.round(st.ladders * 100); lines.push(lp % 50 ? ladderText(st.ladders) + '.' : half(lp / 100) + ' ladders of the Jesus Prayer (' + lp.toLocaleString() + ' prayers).'); }
 		if (rs.chapters) {
@@ -1362,7 +1674,7 @@
 			var sh = SH.mine[i];
 			if (!sh.viewer.key) { continue; }
 			var k = await pairKey(sh.viewer.id, sh.viewer.key);
-			var data = await sealFor(k, { rule: V.rule, log: V.log, at: now() }, shareAad(C.user, sh.viewer.id, 'data'));
+			var data = await sealFor(k, forShare(), shareAad(C.user, sh.viewer.id, 'data'));
 			await shareApi('PUT', 'shares/' + sh.id, { data: data });
 		}
 	}
@@ -1379,7 +1691,7 @@
 	function drawSharing() {
 		var open = sharing.open;
 		sharing.innerHTML = '';
-		if (!V.key || !V.priv) { panelShown(sharing, false); return; }
+		if (!V.key || !V.priv || K) { panelShown(sharing, false); return; }
 		panelShown(sharing, true);
 		var unread = unreadCount();
 		panelTitle(sharing, 'Nastavnik', unread);
@@ -1413,7 +1725,7 @@
 			msg.appendChild(document.createTextNode(' '));
 			msg.appendChild(el('button', { type: 'button', class: 'pr-primary', text: 'Share', on: { click: async function () {
 				var k = await pairKey(person.id, person.key);
-				var data = await sealFor(k, { rule: V.rule, log: V.log, at: now() }, shareAad(C.user, person.id, 'data'));
+				var data = await sealFor(k, forShare(), shareAad(C.user, person.id, 'data'));
 				var c = await shareApi('POST', 'shares', { viewer: person.id, data: data });
 				if (c.status !== 200) { msg.textContent = c.data.message || 'Could not share.'; return; }
 				await loadShares(); drawSharing(); status('You are now sharing with ' + person.name + '.');
@@ -1677,6 +1989,7 @@
 	 * apart from the encrypted one here. A promise of the block, or of null.
 	 */
 	function commandment(day) {
+		if (KID || K) { return Promise.resolve(null); }              // its mark belongs to the account, not to a child
 		if (day !== defaultDay() || typeof window.cmdmToday !== 'function') { return Promise.resolve(null); }
 		var block = window.cmdmToday({ words: 'pr-commandment-words', note: 'pr-note', button: 'pr-primary', link: 'pr-link' }).then(function (b) {
 			return b && el('div', { class: 'pr-commandment' }, [el('h3', { class: 'pr-reading-section', text: 'A commandment for today' }), b]);
@@ -1948,11 +2261,11 @@
 		if (at) { putBack(at.node, at.top); }
 	}
 
-	function redraw() { drawAccount(); drawTabs(); drawSettings(); drawRecord(); drawSharing(); drawFooter(); show(); }
+	function redraw() { drawWhose(); drawKids(); drawAccount(); drawTabs(); drawSettings(); drawRecord(); drawSharing(); drawFooter(); if (KID && !V.key) { return; } show(); }
 
 	// Look for new messages every two minutes while the page is open and visible.
 	setInterval(async function () {
-		if (!V.key || !V.priv || document.hidden) { return; }
+		if (!V.key || !V.priv || K || document.hidden) { return; }
 		await loadShares();
 		drawAccount();
 		if (!SH.open && !sharing.contains(document.activeElement)) { drawSharing(); }
@@ -1962,5 +2275,5 @@
 		redraw();
 		// The first visit after logging in: what was set in this browser goes to the account.
 		try { if (inAccount() && !A.v && localStorage.getItem(LOCAL)) { saveAccount(); } } catch (e) {}
-	}, function () { redraw(); status('Your private rule could not be loaded.', true); });
+	}, function () { redraw(); if (!KID) { status('Your private rule could not be loaded.', true); } });
 })();

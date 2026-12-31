@@ -6,7 +6,8 @@
  *
  * Members' private rules and records (table prayer_rule_vaults), their
  * shares and messages (prayer_rule_shares, prayer_rule_messages) and their
- * public keys are kept too: they are only ciphertext, and deleting them
+ * public keys, and the profiles of their children (prayer_rule_children) are
+ * kept too: they are only ciphertext, and deleting them
  * would destroy members' records with no way back. To remove them as well,
  * drop those tables by hand.
  *

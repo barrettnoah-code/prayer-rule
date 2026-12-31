@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Vault {
 
-	const DB_VERSION = '2';   // 2: the sharing tables
+	const DB_VERSION = '3';   // 2: the sharing tables; 3: children's profiles
 	const OPT_DB     = 'prayer_rule_vault_db';
 	const MAX_BYTES  = 4194304;   // 4 MB per member, far more than years of record need
 
@@ -52,6 +52,7 @@ class Vault {
 				PRIMARY KEY  (user_id)
 			) {$charset};"
 		);
+		dbDelta( Children::schema( $charset ) );
 		foreach ( Sharing::schema( $charset ) as $sql ) {
 			dbDelta( $sql );
 		}
@@ -220,6 +221,7 @@ class Vault {
 		global $wpdb;
 		$wpdb->delete( self::table(), array( 'user_id' => get_current_user_id() ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		Sharing::forget_user( get_current_user_id() );
+		Children::forget_user( get_current_user_id() );         // their keys were in the rule just erased
 		return array( 'erased' => true );
 	}
 
@@ -235,5 +237,6 @@ class Vault {
 		global $wpdb;
 		$wpdb->delete( self::table(), array( 'user_id' => (int) $user_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		Sharing::forget_user( $user_id );
+		Children::forget_user( $user_id );
 	}
 }

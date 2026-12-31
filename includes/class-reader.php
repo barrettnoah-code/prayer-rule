@@ -32,11 +32,14 @@ class Reader {
 
 	public static function shortcode() {
 		$join = function_exists( 'pmpro_url' ) ? (string) pmpro_url( 'levels' ) : '';
+		$only = '';
 		if ( ! Access::can_read() ) {
+			// Not for this visitor; but a child's device may hold a parent's link, which only the script can see.
 			if ( ! is_user_logged_in() ) {
-				return '<div class="prayer-rule-reader"><p>' . esc_html__( 'Please log in to use the prayer rule.', 'prayer-rule' ) . ' <a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'Log in', 'prayer-rule' ) . '</a></p></div>';
+				$only = '<p>' . esc_html__( 'Please log in to use the prayer rule.', 'prayer-rule' ) . ' <a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'Log in', 'prayer-rule' ) . '</a></p>';
+			} else {
+				$only = '<p>' . esc_html__( 'The prayer rule is for members.', 'prayer-rule' ) . ( $join ? ' <a href="' . esc_url( $join ) . '">' . esc_html__( 'Become a member', 'prayer-rule' ) . '</a>' : '' ) . '</p>';
 			}
-			return '<div class="prayer-rule-reader"><p>' . esc_html__( 'The prayer rule is for members.', 'prayer-rule' ) . ( $join ? ' <a href="' . esc_url( $join ) . '">' . esc_html__( 'Become a member', 'prayer-rule' ) . '</a>' : '' ) . '</p></div>';
 		}
 		$private = Access::can_use();
 		$services = array();
@@ -65,6 +68,10 @@ class Reader {
 			// A visitor sends no nonce: a page cached for visitors would carry a stale one, and they need none.
 			'nonce'        => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			'private'      => $private,
+			'only'         => '' !== $only,
+			'children'     => $private ? esc_url_raw( rest_url( Rest::NS . '/children' ) ) : '',
+			'child'        => esc_url_raw( rest_url( Rest::NS . '/child' ) ),
+			'page'         => self::page_url(),
 			'login'        => is_user_logged_in() ? '' : wp_login_url( get_permalink() ),
 			'register'     => is_user_logged_in() || ! get_option( 'users_can_register' ) ? '' : wp_registration_url(),
 			'join'         => $join,
@@ -99,7 +106,24 @@ class Reader {
 		if ( function_exists( 'cmdm_today_enqueue' ) ) {
 			cmdm_today_enqueue();
 		}
-		return '<div class="prayer-rule-reader" id="prayer-rule-reader"><noscript>' . esc_html__( 'The prayer rule needs JavaScript.', 'prayer-rule' ) . '</noscript></div>';
+		return '<div class="prayer-rule-reader" id="prayer-rule-reader">' . $only . '<noscript>' . esc_html__( 'The prayer rule needs JavaScript.', 'prayer-rule' ) . '</noscript></div>';
+	}
+
+	/** The address of the published page with [prayer_rule] (not the homepage, which may show it in a bar). */
+	private static function page_url() {
+		$here = get_post();
+		if ( $here && 'page' === $here->post_type && 'publish' === $here->post_status && has_shortcode( $here->post_content, 'prayer_rule' ) ) {
+			return (string) get_permalink( $here );
+		}
+		$found = get_posts(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				's'           => '[prayer_rule]',
+				'numberposts' => 1,
+			)
+		);
+		return $found ? (string) get_permalink( $found[0] ) : '';
 	}
 
 	/** The day above the service: dates, commemorations, fasting, the eve. */
@@ -216,6 +240,14 @@ html.pr-modal-open{overflow:hidden}
 .prayer-rule-reader .pr-prayer-body{padding:.2em 0 .8em 1em}
 .prayer-rule-reader .pr-dialog .pr-words-edit{font:inherit;width:100%;resize:vertical;line-height:1.5}
 .prayer-rule-reader .pr-own-words p{margin:0 0 .6em}
+.prayer-rule-reader .pr-whose{display:flex;flex-wrap:wrap;gap:.4em .7em;align-items:center;justify-content:center;margin:0}
+.prayer-rule-reader .pr-whose select{padding:.3em .6em;border:1px solid var(--pr-line);border-radius:4px;background:#fff;color:inherit;max-width:100%}
+.prayer-rule-reader .pr-whose-name{margin:0;text-align:center;color:#921a0a;font-size:1.25em}
+.prayer-rule-reader .pr-kids .pr-card{margin:0 0 .7em}
+.prayer-rule-reader .pr-kids .pr-card p{margin:.6em 0 0}
+.prayer-rule-reader .pr-kids input[type=text]{width:100%;max-width:24em;padding:.4em .6em;border:1px solid var(--pr-line);border-radius:6px;background:#fff;color:inherit;box-sizing:border-box}
+.prayer-rule-reader .pr-kids .pr-kid-link{max-width:none;font-size:.85em}
+.prayer-rule-reader .pr-kids .pr-links{display:flex;flex-wrap:wrap;gap:.4em 1.2em}
 .prayer-rule-reader .pr-switch{display:inline-flex;align-items:center;gap:.55em;cursor:pointer;user-select:none;position:relative;min-height:2.3em}
 .prayer-rule-reader .pr-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .prayer-rule-reader .pr-switch-track{flex:none;width:2.4em;height:1.35em;border-radius:999px;background:rgba(127,127,127,.4);position:relative;transition:background .15s}

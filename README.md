@@ -87,6 +87,35 @@ nastavnik sees the rule, the reports and the record, and can send messages
 and suggested changes to the rule; the member accepts or declines each
 suggestion. Either side can end a share.
 
+### Children (1.11.0)
+
+A member with a private rule can keep profiles for children under "Children":
+each has a rule and a record of its own, with no account, email address or
+password. A profile begins as a copy of the parent's rule, of another child's, or
+as the book has the services. "Whose rule", over the services, shows the parent
+one's own rule or a child's; whatever is changed or marked while a child's is
+shown is the child's.
+
+A child's own device opens the profile by a link the parent makes
+(`<page>#child=<id>.<token>.<key>`), once; it is then kept in that browser
+(`prayerRule.child`). The page there shows only that child's services, in the
+rule the parent set, and the child marks them as kept. "Hand over this device" does the
+same in the browser the parent is using, and locks the parent's own rule. The
+reading then works even where reading is limited to members, as long as the
+parent may keep a rule. A new link ends the old one.
+
+Each profile is encrypted with a key of its own (table `prayer_rule_children`,
+includes/class-children.php). That key, the name and the link's token are in the
+parent's encrypted rule (`rule.children`) and are left out of what a nastavnik
+is sent (`forShare`). The part of the link after # is not sent when the page is
+opened; the page sends the id and token, never the key, with its requests, and
+the site keeps a hash of the token. With the token the site accepts the record
+only, never the rule. So where the reading has got to is kept with the record
+(`log.at`). Erasing the private rule erases the profiles.
+
+In reader.js, `ME` is the member's own rule and record, `K` the child shown and
+`KID` the link on a child's device; V.rule and V.log are the ones shown.
+
 ### Who may use it (Prayer Rule → Settings)
 
 - **Who may read**: everyone without logging in (the default), anyone
